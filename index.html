@@ -69,7 +69,7 @@ img.foto{width:100px;border-radius:8px;cursor:pointer;border:1px solid #ddd}
 </div></div>
 
 <div id="viewGestione" style="display:none">
-<div class="card" id="loginBox"><h2>🔐 Accesso Associazione</h2><input type="password" id="pwd" placeholder="Password gestione"><button class="btn-yellow" onclick="login()">Entra</button><p class="small">Password provvisoria: Tabula2026!</p><p id="loginMsg" style="color:#b00"></p></div>
+<div class="card" id="loginBox"><h2>🔐 Accesso Associazione</h2><input type="password" id="pwd" placeholder="Password gestione"><button class="btn-yellow" onclick="login()">Entra</button><p class="small">Password provvisoria: Tabula.2027</p><p id="loginMsg" style="color:#b00"></p></div>
 <div id="gestioneBox" style="display:none">
 <div class="card"><h2>📅 Crea Anno Nuovo</h2>
 <p class="small">Il 31/12 l'anno si chiude in automatico e viene salvata una copia. Qui scrivi tu il nuovo anno per riaprire.</p>
@@ -155,7 +155,7 @@ async function inviaIscrizione(){
   okMsg.textContent=`✅ Iscrizione ${ANNO_TESSERAMENTO} inviata! N° Socio ${s.numeroSocio}. Scadenza 31/12/${ANNO_TESSERAMENTO}.`;
   msg.textContent=''; nome.value=cognome.value=nascita.value=cf.value=email.value=fenalc.value=''; consenso.checked=false; fotoF.value=fotoR.value=''; initDate(); mostra();
 }
-function login(){if(pwd.value==='Tabula2026!'){loginBox.style.display='none';gestioneBox.style.display='block';mostra();}else loginMsg.textContent='Password errata';}
+function login(){if(pwd.value==='Tabula.2027'){loginBox.style.display='none';gestioneBox.style.display='block';mostra();}else loginMsg.textContent='Password errata';}
 function logout(){gestioneBox.style.display='none';loginBox.style.display='block';pwd.value='';}
 function salvaImpostazioni(){imp.presidente=setPresidente.value.trim().toUpperCase()||'XXXXXXXXXXXX'; imp.cf=setCF.value.trim().toUpperCase()||'XXXXXXXXXXXXXXXX'; localStorage.setItem('imp_tabula',JSON.stringify(imp)); setMsg.textContent='✅ Impostazioni salvate';}
 function mostra(){let q=cerca.value.toUpperCase(); lista.innerHTML=soci.filter(s=>(s.numeroSocio+s.nome+s.cognome+s.cf+s.fenalc+s.email).includes(q)).map(s=>{let i=soci.indexOf(s); return `<tr><td><b>${s.numeroSocio}</b></td><td>${s.nome}</td><td>${s.cognome}</td><td>${s.nascita}</td><td>${s.cf}</td><td>${s.email}</td><td>${s.fenalc}</td><td>${s.dataIscr}</td><td>${s.dataScad}</td><td><img class="foto" src="${s.fotoF}" onclick="window.open('${s.fotoF}')"></td><td><img class="foto" src="${s.fotoR}" onclick="window.open('${s.fotoR}')"></td><td><button onclick="elimina(${i})">X</button></td></tr>`;}).join(''); totale.textContent=soci.length+' soci '+ANNO_TESSERAMENTO;}
