@@ -1,166 +1,249 @@
 <!DOCTYPE html>
-<html lang="it"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tabula Rasa Garage - Tesseramento</title>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tabula Rasa Garage - Gestione Soci</title>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <style>
 body{font-family:system-ui,sans-serif;background:#111;margin:0;padding:16px;color:#fff}
-.header{text-align:center;padding:8px 0 16px}.header h1{margin:0;font-size:26px;letter-spacing:1px}
-.header p{color:#facc15;font-weight:700;font-size:13px;letter-spacing:1px;margin:4px 0}
-.anno{background:#facc15;color:#111;display:inline-block;padding:6px 14px;border-radius:20px;font-weight:800;font-size:14px;margin-top:8px}
-.card{background:#fff;color:#111;border-radius:14px;padding:16px;margin-bottom:16px}
+.header{text-align:center;padding:10px 0 18px}
+.header h1{font-size:26px;margin:0;letter-spacing:1px}
+.header p{color:#facc15;margin:4px 0 0;font-weight:700;letter-spacing:2px;font-size:13px}
+.card{background:#fff;color:#111;border-radius:14px;padding:16px;box-shadow:0 2px 8px #0005;margin-bottom:16px}
 input{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd;border-radius:8px;font-size:16px;box-sizing:border-box;text-transform:uppercase}
-input[type=email],input[type=password],input[type=number]{text-transform:none}
-input[readonly]{background:#f1f1f1;font-weight:700}
+input[readonly]{background:#f1f1f1;color:#555;font-weight:700}
+input[type="checkbox"]{width:20px;height:20px;margin:0;flex-shrink:0}
 label{font-size:13px;font-weight:700;color:#555}
-button{padding:11px 14px;border:0;border-radius:8px;font-size:15px;cursor:pointer;font-weight:700}
-.btn-add{background:#111;color:#fff;width:100%}.btn-yellow{background:#facc15;color:#111;width:100%}
-.tabs{display:flex;gap:8px;margin-bottom:12px}.tab{flex:1;padding:12px;background:#2a2a2a;color:#fff;border-radius:10px;text-align:center;font-weight:700;cursor:pointer}.tab.active{background:#facc15;color:#111}
-table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px;border-bottom:1px solid #eee;text-align:left;white-space:nowrap}
-.small{font-size:13px;color:#555}.badge{background:#facc15;padding:3px 8px;border-radius:20px;font-size:12px;font-weight:800}
-img.foto{width:100px;border-radius:8px;cursor:pointer;border:1px solid #ddd}
-.chiuso{background:#fee;border:2px solid #f00;border-radius:12px;padding:14px;color:#900;font-weight:700;text-align:center;margin-bottom:16px}
-</style></head>
+button{padding:11px 14px;border:0;border-radius:8px;font-size:15px;cursor:pointer}
+.btn-add{background:#111;color:#fff;width:100%;margin-top:8px;font-weight:700}
+.btn-del{background:#fee;color:#b00} .btn-edit{background:#eef;color:#00a}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tab{flex:1;padding:12px;background:#2a2a2a;color:#fff;border-radius:10px;text-align:center;font-weight:700;cursor:pointer}
+.tab.active{background:#facc15;color:#111}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:8px;border-bottom:1px solid #eee;text-align:left;white-space:nowrap}
+#preview{width:100%;border-radius:10px;display:none;margin-top:10px}
+#status{font-size:14px;color:#555;margin-top:8px}
+.badge{background:#facc15;padding:3px 8px;border-radius:20px;font-size:12px;font-weight:800}
+.row{display:flex;gap:8px} .row>div{flex:1}
+.consenso{display:flex;gap:10px;align-items:flex-start;background:#fffbe6;border:1px solid #facc15;border-radius:10px;padding:12px;margin-top:10px}
+.consenso span{font-size:13px;line-height:1.4;color:#333;font-weight:400;text-transform:none}
+.obbl{color:#b00}
+.footer{text-align:center;font-size:12px;color:#888;margin-top:16px;line-height:1.6}
+</style>
+</head>
 <body>
-<div class="header"><h1>TABULA RASA GARAGE</h1><p>VIA IMBRIANI 6, CORNAREDO • FENALC</p>
-<div class="anno" id="badgeAnno">TESSERAMENTO 2027</div>
-<p style="color:#fff;font-weight:400;font-size:12px;margin-top:8px">Email: tabularasagarage@gmail.com</p></div>
 
-<div id="bannerChiuso" class="chiuso" style="display:none">⛔ TESSERAMENTO CHIUSO - In attesa di apertura nuovo anno da parte dell'associazione. Torna a trovarci in sede in Via Imbriani 6.</div>
-
-<div style="display:flex;gap:8px;margin-bottom:12px">
-<button onclick="vai('iscrizione')" style="flex:1;background:#facc15">📝 ISCRIZIONE</button>
-<button onclick="vai('gestione')" style="flex:1;background:#fff">🔐 GESTIONE</button>
+<div id="loginBox" class="card" style="max-width:420px;margin:60px auto">
+<h2 style="text-align:center">🔒 Gestione Soci Riservata</h2>
+<p style="text-align:center;font-size:14px;color:#555">Solo Presidente e incaricati<br>Tabula Rasa Garage</p>
+<label>Codice di accesso</label>
+<input id="codiceAccesso" type="password" placeholder="Inserisci codice" style="text-transform:none" onkeydown="if(event.key==='Enter')entra()">
+<button class="btn-add" onclick="entra()">Entra</button>
+<p id="msgLogin" style="color:#b00;text-align:center"></p>
 </div>
 
-<!-- FORM NASCOSTO PER NETLIFY - NON CANCELLARE -->
-<form name="iscrizione" data-netlify="true" netlify-honeypot="bot-field" hidden>
-<input type="hidden" name="form-name" value="iscrizione">
-<input type="text" name="numeroSocio"><input type="text" name="nome"><input type="text" name="cognome">
-<input type="text" name="nascita"><input type="text" name="cf"><input type="email" name="email">
-<input type="text" name="fenalc"><input type="text" name="anno"><input type="text" name="dataIscr"><input type="text" name="dataScad">
-</form>
+<div id="appBox" style="display:none">
 
-<div id="viewIscrizione">
-<div class="tabs"><div class="tab active" id="tabM" onclick="mostraTab('manuale')">✍️ MANUALE</div><div class="tab" id="tabS" onclick="mostraTab('scan')">📷 SCANSIONA CIE</div></div>
+<div class="header"><h1>TABULA RASA GARAGE</h1><p>ASSOCIAZIONE CULTURALE • FENALC</p></div>
+
+<div class="tabs">
+<div class="tab active" id="tabManuale" onclick="mostraTab('manuale')">✍️ MANUALE</div>
+<div class="tab" id="tabScan" onclick="mostraTab('scan')">📷 CARTA D'IDENTITÀ</div>
+</div>
+
 <div class="card" id="boxScan" style="display:none">
-<h3>Scansiona Carta d'Identità</h3><p class="small">La foto serve SOLO per leggere i dati, non viene salvata.</p>
-<label>CIE Fronte</label><input type="file" accept="image/*" capture="environment" onchange="scansionaCIE(this)">
-<label>CIE Retro</label><input type="file" accept="image/*" capture="environment" onchange="scansionaCIE(this)">
-<p id="statusScan" class="small"></p></div>
-<div class="card">
-<h2 id="titoloModulo">Modulo Iscrizione 2027</h2>
-<label>N° Socio - Automatico</label><input id="numeroSocio" readonly>
-<label>Nome *</label><input id="nome" placeholder="MARIO">
-<label>Cognome *</label><input id="cognome" placeholder="ROSSI">
-<label>Data di nascita *</label><input id="nascita" type="date">
-<label>Codice Fiscale *</label><input id="cf" maxlength="16" placeholder="RSSMRA80A01H501U">
-<label>Email socio *</label><input id="email" type="email" placeholder="mario@email.it">
-<label>N° Tessera FENALC *</label><input id="fenalc" placeholder="123456">
-<label>Tesseramento</label><input id="annoInput" readonly>
-<label>Data Iscrizione - Automatica</label><input id="dataIscr" readonly>
-<label>Data Scadenza - Fissa 31/12</label><input id="dataScad" readonly>
-<label>Foto Tessera FENALC - Fronte *</label><input type="file" id="fotoF" accept="image/*" capture="environment">
-<label>Foto Tessera FENALC - Retro *</label><input type="file" id="fotoR" accept="image/*" capture="environment">
-<p class="small">Foto compresse in bassa risoluzione (max 1200px, ~200KB), senza GPS.</p>
-<label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="consenso" style="width:20px"><span style="font-weight:400;font-size:13px">Acconsento alla registrazione dei miei dati e delle foto della tessera per il tesseramento di Tabula Rasa Garage, Via Imbriani 6 Cornaredo. Informativa in sede.</span></label>
-<button class="btn-add" onclick="inviaIscrizione()">✓ INVIA ISCRIZIONE</button>
-<p id="msg" style="color:#b00"></p><p id="okMsg" style="color:green;font-weight:700"></p>
-</div></div>
-
-<div id="viewGestione" style="display:none">
-<div class="card" id="loginBox"><h2>🔐 Accesso Associazione</h2><input type="password" id="pwd" placeholder="Password gestione"><button class="btn-yellow" onclick="login()">Entra</button><p class="small">Password provvisoria: Tabula.2027</p><p id="loginMsg" style="color:#b00"></p></div>
-<div id="gestioneBox" style="display:none">
-<div class="card"><h2>📅 Crea Anno Nuovo</h2>
-<p class="small">Il 31/12 l'anno si chiude in automatico e viene salvata una copia. Qui scrivi tu il nuovo anno per riaprire.</p>
-<label>Scrivi il nuovo anno - tastiera numerica</label>
-<input id="nuovoAnno" type="number" inputmode="numeric" pattern="[0-9]*" placeholder="Es. 2028" min="2026" max="2100">
-<button class="btn-yellow" onclick="creaAnnoNuovo()">+ Crea Anno Nuovo</button>
-<p id="annoMsg" style="color:green"></p>
-<button onclick="scaricaBackup()" style="background:#eef;margin-top:8px;width:100%">⬇ Scarica Copia Backup Anno Corrente</button>
+<h2>Scansiona Carta d'Identità</h2>
+<p style="font-size:14px;color:#555">Foto dritta, buona luce. La foto non viene salvata.</p>
+<input type="file" id="foto" accept="image/*" capture="environment" onchange="scansiona(this)">
+<img id="preview"><p id="status"></p>
 </div>
-<div class="card"><h2>⚙️ Impostazioni Associazione</h2>
-<label>Presidente / Legale Rappresentante</label><input id="setPresidente">
-<label>Codice Fiscale Associazione</label><input id="setCF">
-<label>Email mittente</label><input value="tabularasagarage@gmail.com" readonly>
-<button class="btn-yellow" onclick="salvaImpostazioni()">Salva Impostazioni</button><p id="setMsg" style="color:green"></p></div>
-<div class="card"><h2>Elenco Soci <span class="badge" id="totale"></span></h2>
-<input id="cerca" placeholder="Cerca nome, CF, TRG-xxx, FENALC..." oninput="mostra()">
-<div style="overflow-x:auto"><table><thead><tr><th>N° Socio</th><th>Nome</th><th>Cognome</th><th>Nascita</th><th>CF</th><th>Email</th><th>FENALC</th><th>Iscr.</th><th>Scad.</th><th>Tessera F</th><th>Tessera R</th><th></th></tr></thead><tbody id="lista"></tbody></table></div>
-<button onclick="esporta()" style="background:#e8f5e9;margin-top:12px">⬇ Esporta CSV</button>
-<button onclick="logout()" style="background:#fee">Esci</button></div>
-</div></div>
+
+<div class="card">
+<h2 id="titoloForm">Nuovo Socio</h2>
+<label>N° Socio Tabula Rasa Garage - Automatico</label><input id="numeroSocio" readonly>
+<label>Nome <span class="obbl">*</span></label><input id="nome" placeholder="MARIO">
+<label>Cognome <span class="obbl">*</span></label><input id="cognome" placeholder="ROSSI">
+<div class="row"><div><label>Data di nascita <span class="obbl">*</span></label><input id="nascita" type="date" style="text-transform:none"></div>
+<div><label>Luogo di nascita <span class="obbl">*</span></label><input id="luogoNascita" placeholder="MILANO"></div></div>
+<label>Telefono <span class="obbl">*</span></label><input id="telefono" type="tel" placeholder="333 1234567" style="text-transform:none">
+<label>Email <span class="obbl">*</span></label><input id="email" type="email" placeholder="mario@email.it" style="text-transform:none">
+<label>Codice Fiscale <span class="obbl">*</span></label><input id="cf" maxlength="16" placeholder="RSSMRA80A01H501U">
+<label>N° Tessera FENALC <span class="obbl">*</span></label><input id="tesseraFenalC" placeholder="Es. 123456">
+<label>Foto Tessera - Solo 1 foto <span class="obbl">*</span></label>
+<input type="file" id="fotoTessera" accept="image/*" capture="environment" onchange="caricaTessera(this)">
+<img id="previewTessera" style="width:100%;border-radius:10px;display:none;margin-top:10px">
+<div class="consenso">
+<input type="checkbox" id="consenso">
+<span><b>Consenso privacy <span class="obbl">*</span></b> - Dichiaro di aver letto l'informativa privacy e acconsento al trattamento dei miei dati personali da parte di Tabula Rasa Garage, per la gestione dell'iscrizione, della tessera socio e delle comunicazioni associative, ai sensi del GDPR (Reg. UE 2016/679).</span>
+</div>
+<button class="btn-add" id="btnSalva" onclick="salva()">+ Conferma e Invia</button>
+<p id="msg" style="color:#b00"></p>
+<p style="font-size:12px;color:#888">* Tutti i campi sono obbligatori. Il modulo arriva all'associazione e in copia all'associato via mail.</p>
+</div>
+
+<div class="card">
+<h2>Elenco Soci <span class="badge" id="totale"></span></h2>
+<input id="cerca" placeholder="Cerca..." oninput="mostra()">
+<div style="overflow-x:auto"><table>
+<thead><tr><th>N° Socio</th><th>Nome</th><th>Cognome</th><th>Nascita</th><th>Luogo</th><th>Telefono</th><th>Email</th><th>CF</th><th>FENALC</th><th>Foto</th><th>Consenso</th><th></th></tr></thead>
+<tbody id="lista"></tbody></table></div>
+<button onclick="esporta()" style="margin-top:12px;background:#e8f5e9">⬇ Esporta CSV / Excel</button>
+<button onclick="esci()" style="margin-top:12px;background:#fee">🔒 Esci dalla gestione</button>
+</div>
+
+<div class="footer">
+<b>TABULA RASA GARAGE</b><br>
+Il Presidente: FINOCCHIARO MATTIA<br>
+C.F. Associazione: 93554640156<br>
+Email: tabularasagarage@gmail.com
+</div>
+
+</div>
 
 <script>
-let ANNO_TESSERAMENTO = parseInt(localStorage.getItem('anno_corrente')||'2027');
-let DATA_SCADENZA_FISSA = ANNO_TESSERAMENTO + '-12-31';
-let statoAnno = localStorage.getItem('stato_anno')||'APERTO';
-let soci = JSON.parse(localStorage.getItem('soci_tabula_'+ANNO_TESSERAMENTO)||'[]');
-let imp = JSON.parse(localStorage.getItem('imp_tabula')||'{"presidente":"XXXXXXXXXXXX","cf":"XXXXXXXXXXXXXXXX","email":"tabularasagarage@gmail.com"}');
-function controlloChiusuraAutomatica(){
-  let oggi = new Date(); let scadenza = new Date(ANNO_TESSERAMENTO + '-12-31T23:59:59');
-  if(oggi > scadenza && statoAnno !== 'CHIUSO'){
-    let backup = {anno: ANNO_TESSERAMENTO, dataChiusura: oggi.toISOString(), totaleSoci: soci.length, soci: soci};
-    localStorage.setItem('backup_' + ANNO_TESSERAMENTO, JSON.stringify(backup));
-    let csv = 'N Socio;Nome;Cognome;Nascita;CF;Email;FENALC;Iscrizione;Scadenza\n' + soci.map(s=>`${s.numeroSocio};${s.nome};${s.cognome};${s.nascita};${s.cf};${s.email};${s.fenalc};${s.dataIscr};${s.dataScad}`).join('\n');
-    let a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download=`Backup_Tabula_Rasa_${ANNO_TESSERAMENTO}.csv`; a.click();
-    statoAnno='CHIUSO'; localStorage.setItem('stato_anno','CHIUSO');
-    alert(`✅ Tesseramento ${ANNO_TESSERAMENTO} chiuso in automatico il 31/12.\nCopia di sicurezza salvata.\nOra in Gestione scrivi il nuovo anno per riaprire.`);
+const HASH_ACCESSO = "INSERISCI_HASH_SHA256_DELLA_NUOVA_PASSWORD";
+const EMAILJS_PUBLIC_KEY = "INSERISCI_PUBLIC_KEY";
+const EMAILJS_SERVICE_ID = "INSERISCI_SERVICE_ID";
+const EMAILJS_TEMPLATE_ASSOCIAZIONE = "template_associazione";
+const EMAILJS_TEMPLATE_SOCIO = "template_socio";
+const EMAIL_ASSOCIAZIONE = "tabularasagarage@gmail.com";
+
+emailjs.init(EMAILJS_PUBLIC_KEY);
+
+async function sha256(testo){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(testo));
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function entra(){
+  const codice = document.getElementById('codiceAccesso').value;
+  if(!codice){ msgLogin.textContent='Inserisci il codice'; return; }
+  const hash = await sha256(codice);
+  if(hash === HASH_ACCESSO){
+    sessionStorage.setItem('trg_accesso','ok');
+    document.getElementById('loginBox').style.display='none';
+    document.getElementById('appBox').style.display='block';
+  } else {
+    msgLogin.textContent='Codice errato';
   }
-  if(statoAnno==='CHIUSO'){ document.getElementById('bannerChiuso').style.display='block'; }
 }
-function creaAnnoNuovo(){
-  let annoNuovo = parseInt(document.getElementById('nuovoAnno').value);
-  if(!annoNuovo || annoNuovo < 2026 || annoNuovo > 2100){ alert('Scrivi un anno valido, es. 2028'); return; }
-  if(annoNuovo === ANNO_TESSERAMENTO){ alert('Sei già nel tesseramento '+annoNuovo); return; }
-  if(!confirm(`Chiudere il tesseramento ${ANNO_TESSERAMENTO} e aprire il ${annoNuovo}?\nI soci ${ANNO_TESSERAMENTO} verranno archiviati.\nIl contatore ripartirà da TRG-001.`)) return;
-  localStorage.setItem('soci_tabula_'+ANNO_TESSERAMENTO, JSON.stringify(soci));
-  ANNO_TESSERAMENTO = annoNuovo; DATA_SCADENZA_FISSA = annoNuovo + '-12-31';
-  soci=[]; statoAnno='APERTO';
-  localStorage.setItem('anno_corrente', annoNuovo); localStorage.setItem('stato_anno','APERTO');
-  localStorage.setItem('soci_tabula_'+annoNuovo, JSON.stringify([]));
-  document.getElementById('nuovoAnno').value=''; document.getElementById('bannerChiuso').style.display='none';
-  annoMsg.textContent=`✅ Tesseramento ${annoNuovo} aperto! Scadenza 31/12/${annoNuovo} - Primo socio TRG-001`;
-  initDate(); mostra();
+function esci(){
+  sessionStorage.removeItem('trg_accesso');
+  location.reload();
 }
-function scaricaBackup(){ let csv='N Socio;Nome;Cognome;Nascita;CF;Email;FENALC;Iscrizione;Scadenza\n'+soci.map(s=>`${s.numeroSocio};${s.nome};${s.cognome};${s.nascita};${s.cf};${s.email};${s.fenalc};${s.dataIscr};${s.dataScad}`).join('\n'); let a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download=`Backup_Tabula_Rasa_${ANNO_TESSERAMENTO}.csv`; a.click(); }
-function initDate(){
-  let o=new Date(); dataIscr.value=o.toISOString().split('T')[0]; dataScad.value=DATA_SCADENZA_FISSA; annoInput.value=ANNO_TESSERAMENTO;
-  document.getElementById('badgeAnno').textContent='TESSERAMENTO '+ANNO_TESSERAMENTO;
-  document.getElementById('titoloModulo').textContent='Modulo Iscrizione '+ANNO_TESSERAMENTO;
-  let max=0; soci.forEach(s=>{let n=parseInt((s.numeroSocio||'').replace('TRG-','')); if(n>max)max=n;});
-  numeroSocio.value='TRG-'+String(max+1).padStart(3,'0');
-  setPresidente.value=imp.presidente; setCF.value=imp.cf;
+if(sessionStorage.getItem('trg_accesso')==='ok'){
+  document.getElementById('loginBox').style.display='none';
+  document.getElementById('appBox').style.display='block';
 }
-function vai(v){document.getElementById('viewIscrizione').style.display=v==='iscrizione'?'block':'none';document.getElementById('viewGestione').style.display=v==='gestione'?'block':'none';}
-function mostraTab(t){document.getElementById('tabM').classList.toggle('active',t==='manuale');document.getElementById('tabS').classList.toggle('active',t==='scan');document.getElementById('boxScan').style.display=t==='scan'?'block':'none';}
-async function scansionaCIE(inp){ let f=inp.files[0]; if(!f)return; statusScan.textContent='⏳ Leggo la CIE...'; let url=URL.createObjectURL(f); try{const {data:{text}}=await Tesseract.recognize(url,'ita'); let cfM=text.toUpperCase().match(/[A-Z]{6}\d{2}[A-Z]\d{2}[A-Z]\d{3}[A-Z]/); if(cfM)cf.value=cfM[0]; let dm=text.match(/(\d{2})[\/.\-](\d{2})[\/.\-](\d{4})/); if(dm)nascita.value=`${dm[3]}-${dm[2]}-${dm[1]}`; let righe=text.split('\n').map(r=>r.trim()); righe.forEach((r,i)=>{if(r.toUpperCase().includes('COGNOME')&&righe[i+1])cognome.value=righe[i+1].replace(/[^A-ZÀÈÉÌÒÙ ]/gi,'').trim(); if(r.toUpperCase().includes('NOME')&&righe[i+1])nome.value=righe[i+1].replace(/[^A-ZÀÈÉÌÒÙ ]/gi,'').trim();}); statusScan.textContent='✅ Dati letti. Foto CIE cancellata, non salvata.'; URL.revokeObjectURL(url); inp.value=''; }catch(e){statusScan.textContent='❌ Non letto, usa manuale.';} }
-function fileToCompressed(file){return new Promise((res)=>{let r=new FileReader(); r.onload=e=>{let img=new Image(); img.onload=()=>{let c=document.createElement('canvas'); let max=1200; let sc=Math.min(1,max/Math.max(img.width,img.height)); c.width=img.width*sc; c.height=img.height*sc; c.getContext('2d').drawImage(img,0,0,c.width,c.height); res(c.toDataURL('image/jpeg',0.65));}; img.src=e.target.result;}; r.readAsDataURL(file);});}
-async function inviaIscrizione(){
-  if(statoAnno==='CHIUSO'){ msg.textContent='Tesseramento chiuso. Attendi apertura nuovo anno.'; return; }
-  if(!consenso.checked){msg.textContent='Devi dare il consenso privacy';return;}
-  let s={numeroSocio:numeroSocio.value,nome:nome.value.trim().toUpperCase(),cognome:cognome.value.trim().toUpperCase(),nascita:nascita.value,cf:cf.value.trim().toUpperCase(),email:email.value.trim(),fenalc:fenalc.value.trim(),anno:ANNO_TESSERAMENTO,dataIscr:dataIscr.value,dataScad:DATA_SCADENZA_FISSA,fotoF:'',fotoR:''};
-  if(!s.nome||!s.cognome||!s.nascita||!s.cf||!s.email||!s.fenalc){msg.textContent='Compila tutti i campi *';return;}
-  if(s.cf.length!==16){msg.textContent='CF deve essere 16 caratteri';return;}
-  if(!fotoF.files[0]||!fotoR.files[0]){msg.textContent='Carica foto Tessera Fronte e Retro';return;}
-  if(soci.some(x=>x.cf===s.cf||x.fenalc===s.fenalc)){msg.textContent='CF o FENALC già esistente';return;}
-  s.fotoF=await fileToCompressed(fotoF.files[0]); s.fotoR=await fileToCompressed(fotoR.files[0]);
-  soci.push(s); localStorage.setItem('soci_tabula_'+ANNO_TESSERAMENTO, JSON.stringify(soci));
-  // INVIO A NETLIFY - Netlify ti manda email a tabularasagarage@gmail.com
+
+let soci = JSON.parse(localStorage.getItem('soci_tabula_rasa')||'[]');
+let modificaIndex = -1;
+let fotoTesseraData = '';
+
+function prossimoNumero(){
+  let max = 0;
+  soci.forEach(s=>{ let n=parseInt((s.numeroSocio||'').replace('TRG-','')); if(n>max) max=n; });
+  return 'TRG-' + String(max+1).padStart(3,'0');
+}
+function aggiornaNumeroAuto(){ if(modificaIndex<0) numeroSocio.value = prossimoNumero(); }
+aggiornaNumeroAuto();
+
+function mostraTab(t){
+  document.getElementById('tabManuale').classList.toggle('active', t==='manuale');
+  document.getElementById('tabScan').classList.toggle('active', t==='scan');
+  document.getElementById('boxScan').style.display = t==='scan' ? 'block' : 'none';
+  document.getElementById('titoloForm').textContent = t==='scan' ? 'Dati letti dalla Carta - Verifica e completa FENALC' : 'Nuovo Socio';
+}
+function caricaTessera(input){
+  let file=input.files[0]; if(!file) return;
+  let reader=new FileReader();
+  reader.onload=e=>{ fotoTesseraData=e.target.result; previewTessera.src=fotoTesseraData; previewTessera.style.display='block'; };
+  reader.readAsDataURL(file);
+}
+async function scansiona(input){
+  let file=input.files[0]; if(!file) return;
+  let url=URL.createObjectURL(file);
+  preview.src=url; preview.style.display='block';
+  status.textContent='⏳ Sto leggendo la carta...';
   try{
-    let fd=new FormData(); fd.append('form-name','iscrizione');
-    Object.keys(s).forEach(k=>{ if(k!=='fotoF'&&k!=='fotoR') fd.append(k, s[k]); });
-    await fetch('/', {method:'POST', body: fd});
-  }catch(e){}
-  okMsg.textContent=`✅ Iscrizione ${ANNO_TESSERAMENTO} inviata! N° Socio ${s.numeroSocio}. Scadenza 31/12/${ANNO_TESSERAMENTO}.`;
-  msg.textContent=''; nome.value=cognome.value=nascita.value=cf.value=email.value=fenalc.value=''; consenso.checked=false; fotoF.value=fotoR.value=''; initDate(); mostra();
+    const {data:{text}} = await Tesseract.recognize(url,'ita');
+    let cfMatch=text.toUpperCase().match(/[A-Z]{6}\d{2}[A-Z]\d{2}[A-Z]\d{3}[A-Z]/);
+    if(cfMatch) cf.value=cfMatch[0];
+    let dataMatch=text.match(/(\d{2})[\/.\-](\d{2})[\/.\-](\d{4})/);
+    if(dataMatch) nascita.value=`${dataMatch[3]}-${dataMatch[2]}-${dataMatch[1]}`;
+    let righe=text.split('\n').map(r=>r.trim());
+    righe.forEach((r,i)=>{
+      if(r.toUpperCase().includes('COGNOME') && righe[i+1]) cognome.value=righe[i+1].replace(/[^A-ZÀÈÉÌÒÙ ]/gi,'').trim().toUpperCase();
+      if(r.toUpperCase().includes('NOME') && righe[i+1]) nome.value=righe[i+1].replace(/[^A-ZÀÈÉÌÒÙ ]/gi,'').trim().toUpperCase();
+    });
+    status.textContent='✅ Lettura finita. Verifica e completa.';
+    URL.revokeObjectURL(url); input.value='';
+  }catch(e){ status.textContent='❌ Non ho letto bene. Riprova o usa manuale.'; }
 }
-function login(){if(pwd.value==='Tabula.2027'){loginBox.style.display='none';gestioneBox.style.display='block';mostra();}else loginMsg.textContent='Password errata';}
-function logout(){gestioneBox.style.display='none';loginBox.style.display='block';pwd.value='';}
-function salvaImpostazioni(){imp.presidente=setPresidente.value.trim().toUpperCase()||'XXXXXXXXXXXX'; imp.cf=setCF.value.trim().toUpperCase()||'XXXXXXXXXXXXXXXX'; localStorage.setItem('imp_tabula',JSON.stringify(imp)); setMsg.textContent='✅ Impostazioni salvate';}
-function mostra(){let q=cerca.value.toUpperCase(); lista.innerHTML=soci.filter(s=>(s.numeroSocio+s.nome+s.cognome+s.cf+s.fenalc+s.email).includes(q)).map(s=>{let i=soci.indexOf(s); return `<tr><td><b>${s.numeroSocio}</b></td><td>${s.nome}</td><td>${s.cognome}</td><td>${s.nascita}</td><td>${s.cf}</td><td>${s.email}</td><td>${s.fenalc}</td><td>${s.dataIscr}</td><td>${s.dataScad}</td><td><img class="foto" src="${s.fotoF}" onclick="window.open('${s.fotoF}')"></td><td><img class="foto" src="${s.fotoR}" onclick="window.open('${s.fotoR}')"></td><td><button onclick="elimina(${i})">X</button></td></tr>`;}).join(''); totale.textContent=soci.length+' soci '+ANNO_TESSERAMENTO;}
-function elimina(i){if(confirm('Eliminare socio? Il numero TRG non verrà riutilizzato.')){soci.splice(i,1);localStorage.setItem('soci_tabula_'+ANNO_TESSERAMENTO,JSON.stringify(soci));initDate();mostra();}}
-function esporta(){let csv='N Socio;Nome;Cognome;Nascita;CF;Email;FENALC;Anno;Iscrizione;Scadenza\n'+soci.map(s=>`${s.numeroSocio};${s.nome};${s.cognome};${s.nascita};${s.cf};${s.email};${s.fenalc};${s.anno};${s.dataIscr};${s.dataScad}`).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`Tabula_Rasa_Garage_${ANNO_TESSERAMENTO}.csv`;a.click();}
-controlloChiusuraAutomatica();
-if(new URLSearchParams(location.search).get('view')==='iscrizione')vai('iscrizione'); initDate(); mostra();
-</script></body></html>
+
+async function salva(){
+  let s={
+    numeroSocio: numeroSocio.value.trim(),
+    nome: nome.value.trim().toUpperCase(),
+    cognome: cognome.value.trim().toUpperCase(),
+    nascita: nascita.value,
+    luogoNascita: luogoNascita.value.trim().toUpperCase(),
+    telefono: telefono.value.trim(),
+    email: email.value.trim().toLowerCase(),
+    cf: cf.value.trim().toUpperCase(),
+    tesseraFenalC: tesseraFenalC.value.trim(),
+    fotoTessera: fotoTesseraData,
+    consenso: consenso.checked ? 'SI' : 'NO',
+    dataConsenso: new Date().toISOString().slice(0,10)
+  };
+  if(!s.nome||!s.cognome||!s.nascita||!s.luogoNascita||!s.telefono||!s.email||!s.cf||!s.tesseraFenalC||!s.fotoTessera){msg.textContent='⚠️ Compila TUTTI i campi, compresa la mail, e carica la foto tessera';return;}
+  if(!s.consenso || s.consenso==='NO'){msg.textContent='⚠️ Devi spuntare il consenso privacy';return;}
+  if(s.cf.length!==16){msg.textContent='Codice fiscale deve essere di 16 caratteri';return;}
+  if(!s.email.includes('@')){msg.textContent='Email non valida';return;}
+  if(soci.some((x,i)=>i!==modificaIndex && (x.cf===s.cf || x.tesseraFenalC===s.tesseraFenalC))){msg.textContent='Codice fiscale o Tessera FENALC già esistente';return;}
+
+  if(modificaIndex>=0){soci[modificaIndex]=s;modificaIndex=-1;} else soci.push(s);
+  localStorage.setItem('soci_tabula_rasa',JSON.stringify(soci));
+
+  btnSalva.textContent='⏳ Invio in corso...'; btnSalva.disabled=true;
+  try{
+    await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ASSOCIAZIONE, {
+      to_email: EMAIL_ASSOCIAZIONE,
+      numero_socio: s.numeroSocio, nome: s.nome, cognome: s.cognome,
+      nascita: s.nascita, luogo_nascita: s.luogoNascita, telefono: s.telefono,
+      email: s.email, cf: s.cf, tessera_fenalc: s.tesseraFenalC, consenso: s.consenso
+    });
+    await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_SOCIO, {
+      to_email: s.email, to_name: s.nome + ' ' + s.cognome,
+      numero_socio: s.numeroSocio, nome: s.nome, cognome: s.cognome,
+      nascita: s.nascita, luogo_nascita: s.luogoNascita, telefono: s.telefono,
+      email: s.email, cf: s.cf, tessera_fenalc: s.tesseraFenalC
+    });
+    msg.style.color='#0a0'; msg.textContent='✅ Iscrizione inviata! Controlla la mail, ti è arrivata la ricevuta.';
+  }catch(e){
+    msg.style.color='#b00'; msg.textContent='⚠️ Socio salvato, ma mail non inviata. Controlla la configurazione EmailJS.';
+  }
+  nome.value=cognome.value=nascita.value=luogoNascita.value=telefono.value=email.value=cf.value=tesseraFenalC.value=''; consenso.checked=false; fotoTesseraData=''; fotoTessera.value=''; previewTessera.style.display='none';
+  btnSalva.textContent='+ Conferma e Invia'; btnSalva.disabled=false;
+  aggiornaNumeroAuto(); mostra();
+}
+function mostra(){
+  let q=cerca.value.toUpperCase();
+  lista.innerHTML=soci.filter(s=>(s.numeroSocio+s.nome+s.cognome+s.cf+s.telefono+(s.email||'')+s.tesseraFenalC).includes(q)).map(s=>{
+    let idx=soci.indexOf(s);
+    return `<tr><td><b>${s.numeroSocio}</b></td><td>${s.nome}</td><td>${s.cognome}</td><td>${s.nascita}</td><td>${s.luogoNascita||''}</td><td>${s.telefono||''}</td><td style="text-transform:none">${s.email||'-'}</td><td>${s.cf}</td><td>${s.tesseraFenalC}</td><td>${s.fotoTessera?'<a href="'+s.fotoTessera+'" target="_blank">📷 Vedi</a>':'-'}</td><td>${s.consenso||''}</td><td><button class="btn-edit" onclick="modifica(${idx})">Modifica</button> <button class="btn-del" onclick="elimina(${idx})">X</button></td></tr>`;
+  }).join('');
+  totale.textContent=soci.length+' soci';
+}
+function elimina(i){if(confirm('Eliminare questo socio?')){soci.splice(i,1);localStorage.setItem('soci_tabula_rasa',JSON.stringify(soci));aggiornaNumeroAuto();mostra();}}
+function modifica(i){let s=soci[i];numeroSocio.value=s.numeroSocio;nome.value=s.nome;cognome.value=s.cognome;nascita.value=s.nascita;luogoNascita.value=s.luogoNascita||'';telefono.value=s.telefono||'';email.value=s.email||'';cf.value=s.cf;tesseraFenalC.value=s.tesseraFenalC;fotoTesseraData=s.fotoTessera||''; consenso.checked=(s.consenso==='SI'); if(fotoTesseraData){previewTessera.src=fotoTesseraData; previewTessera.style.display='block';} modificaIndex=i;mostraTab('manuale');window.scrollTo({top:0,behavior:'smooth'});}
+function esporta(){
+  let csv='N Socio;Nome;Cognome;Data Nascita;Luogo Nascita;Telefono;Email;Codice Fiscale;Tessera FENALC;Consenso;Data Consenso\n'+soci.map(s=>`${s.numeroSocio};${s.nome};${s.cognome};${s.nascita};${s.luogoNascita||''};${s.telefono||''};${s.email||''};${s.cf};${s.tesseraFenalC};${s.consenso||''};${s.dataConsenso||''}`).join('\n');
+  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='Tabula_Rasa_Garage_soci.csv';a.click();
+}
+mostra();
+</script>
+</body>
+</html>
