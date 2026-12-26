@@ -6,125 +6,74 @@
 <title>Tabula Rasa Garage - Iscrizione Socio</title>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 body{font-family:system-ui,sans-serif;background:#111;margin:0;padding:16px;color:#fff}
-.header{text-align:center;padding:10px 0 18px}
-.header h1{font-size:26px;margin:0;letter-spacing:1px}
-.header p{color:#facc15;margin:4px 0 0;font-weight:700;letter-spacing:2px;font-size:13px}
-.card{background:#fff;color:#111;border-radius:14px;padding:16px;box-shadow:0 2px 8px #0005;margin-bottom:16px}
+.header{text-align:center;padding:10px 0 18px}.header h1{font-size:26px;margin:0}.header p{color:#facc15;margin:4px 0 0;font-weight:700;letter-spacing:2px;font-size:13px}
+.card{background:#fff;color:#111;border-radius:14px;padding:16px;margin-bottom:16px}
 input{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd;border-radius:8px;font-size:16px;box-sizing:border-box;text-transform:uppercase}
-input[type="checkbox"]{width:20px;height:20px;margin:0;flex-shrink:0}
-label{font-size:13px;font-weight:700;color:#555}
-button{padding:11px 14px;border:0;border-radius:8px;font-size:15px;cursor:pointer}
-.btn-add{background:#111;color:#fff;width:100%;margin-top:8px;font-weight:700}
-.tabs{display:flex;gap:8px;margin-bottom:12px}
-.tab{flex:1;padding:12px;background:#2a2a2a;color:#fff;border-radius:10px;text-align:center;font-weight:700;cursor:pointer}
-.tab.active{background:#facc15;color:#111}
-#preview{width:100%;border-radius:10px;display:none;margin-top:10px}
-#status{font-size:14px;color:#555;margin-top:8px}
-.row{display:flex;gap:8px} .row>div{flex:1}
-.consenso{display:flex;gap:10px;align-items:flex-start;background:#fffbe6;border:1px solid #facc15;border-radius:10px;padding:12px;margin-top:10px}
-.consenso span{font-size:13px;line-height:1.4;color:#333}
-.obbl{color:#b00}
-.footer{text-align:center;font-size:12px;color:#888;margin-top:16px;line-height:1.6}
+input[type="checkbox"]{width:20px;height:20px;margin:0}label{font-size:13px;font-weight:700;color:#555}
+button{padding:11px 14px;border:0;border-radius:8px;font-size:15px;cursor:pointer}.btn-add{background:#111;color:#fff;width:100%;margin-top:8px;font-weight:700}
+.tabs{display:flex;gap:8px;margin-bottom:12px}.tab{flex:1;padding:12px;background:#2a2a2a;color:#fff;border-radius:10px;text-align:center;font-weight:700;cursor:pointer}.tab.active{background:#facc15;color:#111}
+#preview{width:100%;border-radius:10px;display:none;margin-top:10px}.row{display:flex;gap:8px}.row>div{flex:1}
+.consenso{display:flex;gap:10px;background:#fffbe6;border:1px solid #facc15;border-radius:10px;padding:12px;margin-top:10px}.consenso span{font-size:13px;color:#333}
+.obbl{color:#b00}.footer{text-align:center;font-size:12px;color:#888;line-height:1.6}
 </style>
 </head>
 <body>
 <div class="header"><h1>TABULA RASA GARAGE</h1><p>ISCRIZIONE SOCIO • FENALC</p></div>
-
-<div class="tabs">
-<div class="tab active" id="tabManuale" onclick="mostraTab('manuale')">✍️ MANUALE</div>
-<div class="tab" id="tabScan" onclick="mostraTab('scan')">📷 CARTA D'IDENTITÀ</div>
-</div>
-
-<div class="card" id="boxScan" style="display:none">
-<h2>Scansiona Carta d'Identità</h2>
-<p style="font-size:14px;color:#555">Foto dritta, buona luce. La foto non viene salvata.</p>
-<input type="file" id="foto" accept="image/*" capture="environment" onchange="scansiona(this)">
-<img id="preview"><p id="status"></p>
-</div>
-
+<div class="tabs"><div class="tab active" id="tabManuale" onclick="mostraTab('manuale')">✍️ MANUALE</div><div class="tab" id="tabScan" onclick="mostraTab('scan')">📷 CARTA D'IDENTITÀ</div></div>
+<div class="card" id="boxScan" style="display:none"><h2>Scansiona Carta d'Identità</h2><p style="font-size:14px;color:#555">Foto dritta, buona luce. La foto non viene salvata.</p><input type="file" id="foto" accept="image/*" capture="environment" onchange="scansiona(this)"><img id="preview"><p id="status"></p></div>
 <div class="card">
 <h2>Modulo di Iscrizione</h2>
 <label>Nome <span class="obbl">*</span></label><input id="nome" placeholder="MARIO">
 <label>Cognome <span class="obbl">*</span></label><input id="cognome" placeholder="ROSSI">
-<div class="row"><div><label>Data di nascita <span class="obbl">*</span></label><input id="nascita" type="date" style="text-transform:none"></div>
-<div><label>Luogo di nascita <span class="obbl">*</span></label><input id="luogoNascita" placeholder="MILANO"></div></div>
-<label>Telefono <span class="obbl">*</span></label><input id="telefono" type="tel" placeholder="333 1234567" style="text-transform:none">
-<label>Email <span class="obbl">*</span></label><input id="email" type="email" placeholder="mario@email.it" style="text-transform:none">
-<label>Codice Fiscale <span class="obbl">*</span></label><input id="cf" maxlength="16" placeholder="RSSMRA80A01H501U">
-<label>N° Tessera FENALC <span class="obbl">*</span></label><input id="tesseraFenalC" placeholder="Es. 123456">
-<label>Foto Tessera - Solo 1 foto <span class="obbl">*</span></label>
-<input type="file" id="fotoTessera" accept="image/*" capture="environment" onchange="caricaTessera(this)">
+<div class="row"><div><label>Data di nascita <span class="obbl">*</span></label><input id="nascita" type="date" style="text-transform:none"></div><div><label>Luogo di nascita <span class="obbl">*</span></label><input id="luogoNascita" placeholder="MILANO"></div></div>
+<label>Telefono <span class="obbl">*</span></label><input id="telefono" type="tel" style="text-transform:none">
+<label>Email <span class="obbl">*</span></label><input id="email" type="email" style="text-transform:none">
+<label>Codice Fiscale <span class="obbl">*</span></label><input id="cf" maxlength="16">
+<label>N° Tessera FENALC <span class="obbl">*</span></label><input id="tesseraFenalC">
+<label>Foto Tessera - Solo 1 foto <span class="obbl">*</span></label><input type="file" id="fotoTessera" accept="image/*" capture="environment" onchange="caricaTessera(this)">
 <img id="previewTessera" style="width:100%;border-radius:10px;display:none;margin-top:10px">
-<div class="consenso">
-<input type="checkbox" id="consenso">
-<span><b>Consenso privacy <span class="obbl">*</span></b> - Dichiaro di aver letto l'informativa privacy e acconsento al trattamento dei miei dati personali da parte di Tabula Rasa Garage, per la gestione dell'iscrizione, della tessera socio e delle comunicazioni associative, ai sensi del GDPR (Reg. UE 2016/679).</span>
+<div class="consenso"><input type="checkbox" id="consenso"><span><b>Consenso privacy <span class="obbl">*</span></b> - Acconsento al trattamento dei miei dati personali da parte di Tabula Rasa Garage per iscrizione, tessera e comunicazioni associative, GDPR Reg. UE 2016/679.</span></div>
+<button class="btn-add" id="btnSalva" onclick="salva()">Invia Iscrizione</button><p id="msg"></p>
+<p style="font-size:12px;color:#888">* Tutti i campi obbligatori. Riceverai copia via mail.</p>
 </div>
-<button class="btn-add" id="btnSalva" onclick="salva()">Invia Iscrizione</button>
-<p id="msg"></p>
-<p style="font-size:12px;color:#888">* Tutti i campi sono obbligatori. Riceverai una copia via mail.</p>
-</div>
-
-<div class="footer">
-<b>TABULA RASA GARAGE</b><br>
-Il Presidente: FINOCCHIARO MATTIA<br>
-C.F. Associazione: 93554640156<br>
-Email: tabularasagarage@gmail.com
-</div>
-
+<div class="footer"><b>TABULA RASA GARAGE</b><br>Il Presidente: FINOCCHIARO MATTIA<br>C.F. 93554640156<br>tabularasagarage@gmail.com</div>
 <script>
-const EMAILJS_PUBLIC_KEY = "INSERISCI_PUBLIC_KEY";
-const EMAILJS_SERVICE_ID = "INSERISCI_SERVICE_ID";
-const EMAILJS_TEMPLATE_ASSOCIAZIONE = "template_associazione";
-const EMAILJS_TEMPLATE_SOCIO = "template_socio";
-const EMAIL_ASSOCIAZIONE = "tabularasagarage@gmail.com";
-emailjs.init(EMAILJS_PUBLIC_KEY);
+const SUPABASE_URL="https://bezdujwjlebelthfmqkx.supabase.co";
+const SUPABASE_KEY="sb_publishable_gyzrc0TA4hCKU-il8WY-bw_lgMgtKgJ";
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const EMAILJS_PUBLIC_KEY="INSERISCI_PUBLIC_KEY";
+const EMAILJS_SERVICE_ID="INSERISCI_SERVICE_ID";
+const EMAIL_ASSOCIAZIONE="tabularasagarage@gmail.com";
+try{emailjs.init(EMAILJS_PUBLIC_KEY);}catch(e){}
 let fotoTesseraData='';
-function mostraTab(t){
-  document.getElementById('tabManuale').classList.toggle('active', t==='manuale');
-  document.getElementById('tabScan').classList.toggle('active', t==='scan');
-  document.getElementById('boxScan').style.display = t==='scan' ? 'block' : 'none';
-}
-function caricaTessera(input){
-  let file=input.files[0]; if(!file) return;
-  let reader=new FileReader();
-  reader.onload=e=>{ fotoTesseraData=e.target.result; previewTessera.src=fotoTesseraData; previewTessera.style.display='block'; };
-  reader.readAsDataURL(file);
-}
-async function scansiona(input){
-  let file=input.files[0]; if(!file) return;
-  let url=URL.createObjectURL(file);
-  preview.src=url; preview.style.display='block';
-  status.textContent='⏳ Sto leggendo la carta...';
-  try{
-    const {data:{text}} = await Tesseract.recognize(url,'ita');
-    let cfMatch=text.toUpperCase().match(/[A-Z]{6}\d{2}[A-Z]\d{2}[A-Z]\d{3}[A-Z]/);
-    if(cfMatch) cf.value=cfMatch[0];
-    let dataMatch=text.match(/(\d{2})[\/.\-](\d{2})[\/.\-](\d{4})/);
-    if(dataMatch) nascita.value=`${dataMatch[3]}-${dataMatch[2]}-${dataMatch[1]}`;
-    let righe=text.split('\n').map(r=>r.trim());
-    righe.forEach((r,i)=>{
-      if(r.toUpperCase().includes('COGNOME') && righe[i+1]) cognome.value=righe[i+1].replace(/[^A-ZÀÈÉÌÒÙ ]/gi,'').trim().toUpperCase();
-      if(r.toUpperCase().includes('NOME') && righe[i+1]) nome.value=righe[i+1].replace(/[^A-ZÀÈÉÌÒÙ ]/gi,'').trim().toUpperCase();
-    });
-    status.textContent='✅ Lettura finita. Verifica e completa.';
-    URL.revokeObjectURL(url); input.value='';
-  }catch(e){ status.textContent='❌ Non ho letto bene. Riprova o usa manuale.'; }
-}
+function mostraTab(t){tabManuale.classList.toggle('active',t==='manuale');tabScan.classList.toggle('active',t==='scan');boxScan.style.display=t==='scan'?'block':'none';}
+function caricaTessera(i){let f=i.files[0];if(!f)return;let r=new FileReader();r.onload=e=>{fotoTesseraData=e.target.result;previewTessera.src=fotoTesseraData;previewTessera.style.display='block';};r.readAsDataURL(f);}
+async function scansiona(input){let file=input.files[0];if(!file)return;let url=URL.createObjectURL(file);preview.src=url;preview.style.display='block';status.textContent='⏳ Leggo la carta...';try{const{data:{text}}=await Tesseract.recognize(url,'ita');let m=text.toUpperCase().match(/[A-Z]{6}\d{2}[A-Z]\d{2}[A-Z]\d{3}[A-Z]/);if(m)cf.value=m[0];let d=text.match(/(\d{2})[\/.\-](\d{2})[\/.\-](\d{4})/);if(d)nascita.value=`${d[3]}-${d[2]}-${d[1]}`;let righe=text.split('\n').map(r=>r.trim());righe.forEach((r,i)=>{if(r.toUpperCase().includes('COGNOME')&&righe[i+1])cognome.value=righe[i+1].replace(/[^A-ZÀÈÉÌÒÙ ]/gi,'').trim().toUpperCase();if(r.toUpperCase().includes('NOME')&&righe[i+1])nome.value=righe[i+1].replace(/[^A-ZÀÈÉÌÒÙ ]/gi,'').trim().toUpperCase();});status.textContent='✅ Verifica e completa.';URL.revokeObjectURL(url);input.value='';}catch(e){status.textContent='❌ Riprova o usa manuale.';}}
 async function salva(){
-  let s={nome:nome.value.trim().toUpperCase(),cognome:cognome.value.trim().toUpperCase(),nascita:nascita.value,luogoNascita:luogoNascita.value.trim().toUpperCase(),telefono:telefono.value.trim(),email:email.value.trim().toLowerCase(),cf:cf.value.trim().toUpperCase(),tesseraFenalC:tesseraFenalC.value.trim(),fotoTessera:fotoTesseraData,consenso:consenso.checked?'SI':'NO'};
-  if(!s.nome||!s.cognome||!s.nascita||!s.luogoNascita||!s.telefono||!s.email||!s.cf||!s.tesseraFenalC||!s.fotoTessera){msg.style.color='#b00';msg.textContent='⚠️ Compila TUTTI i campi e carica la foto tessera';return;}
-  if(s.consenso==='NO'){msg.style.color='#b00';msg.textContent='⚠️ Devi spuntare il consenso privacy';return;}
-  if(s.cf.length!==16){msg.style.color='#b00';msg.textContent='Codice fiscale deve essere di 16 caratteri';return;}
-  if(!s.email.includes('@')){msg.style.color='#b00';msg.textContent='Email non valida';return;}
-  btnSalva.textContent='⏳ Invio in corso...'; btnSalva.disabled=true;
-  try{
-    await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ASSOCIAZIONE, {to_email:EMAIL_ASSOCIAZIONE,nome:s.nome,cognome:s.cognome,nascita:s.nascita,luogo_nascita:s.luogoNascita,telefono:s.telefono,email:s.email,cf:s.cf,tessera_fenalc:s.tesseraFenalC,consenso:s.consenso});
-    await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_SOCIO, {to_email:s.email,to_name:s.nome+' '+s.cognome,nome:s.nome,cognome:s.cognome,nascita:s.nascita,luogo_nascita:s.luogoNascita,telefono:s.telefono,email:s.email,cf:s.cf,tessera_fenalc:s.tesseraFenalC});
-    msg.style.color='#0a0'; msg.textContent='✅ Iscrizione inviata! Controlla la mail, ti è arrivata la ricevuta.';
-  }catch(e){ msg.style.color='#b00'; msg.textContent='⚠️ Invio non riuscito. Riprova o contatta l\'associazione.'; }
-  btnSalva.textContent='Invia Iscrizione'; btnSalva.disabled=false;
+ let s={nome:nome.value.trim().toUpperCase(),cognome:cognome.value.trim().toUpperCase(),nascita:nascita.value,luogo_nascita:luogoNascita.value.trim().toUpperCase(),telefono:telefono.value.trim(),email:email.value.trim().toLowerCase(),cf:cf.value.trim().toUpperCase(),tessera_fenalc:tesseraFenalC.value.trim(),foto_tessera:fotoTesseraData,consenso:consenso.checked?'SI':'NO',data_consenso:new Date().toISOString().slice(0,10)};
+ if(!s.nome||!s.cognome||!s.nascita||!s.luogo_nascita||!s.telefono||!s.email||!s.cf||!s.tessera_fenalc||!s.foto_tessera){msg.style.color='#b00';msg.textContent='⚠️ Compila TUTTI i campi e foto tessera';return;}
+ if(s.consenso==='NO'){msg.style.color='#b00';msg.textContent='⚠️ Spunta il consenso privacy';return;}
+ if(s.cf.length!==16){msg.style.color='#b00';msg.textContent='CF deve essere 16 caratteri';return;}
+ btnSalva.disabled=true;btnSalva.textContent='⏳ Salvataggio elenco...';
+ // AZIONE 1: ELENCO ONLINE, SEMPRE
+ let numeroSocio='';
+ try{
+   const{data,error}=await db.from('soci').insert([s]).select().single();
+   if(error) throw error;
+   numeroSocio='TRG-'+String(data.id).padStart(3,'0');
+   await db.from('soci').update({numero_socio:numeroSocio}).eq('id',data.id);
+   msg.style.color='#0a0';msg.textContent='✅ Iscrizione salvata in elenco. N° Socio '+numeroSocio;
+ }catch(e){msg.style.color='#b00';msg.textContent='❌ Errore salvataggio elenco: '+e.message;btnSalva.disabled=false;btnSalva.textContent='Invia Iscrizione';return;}
+ // AZIONE 2: MAIL, SEPARATA
+ try{
+   await emailjs.send(EMAILJS_SERVICE_ID,"template_associazione",{to_email:EMAIL_ASSOCIAZIONE,numero_socio:numeroSocio,nome:s.nome,cognome:s.cognome,nascita:s.nascita,luogo_nascita:s.luogo_nascita,telefono:s.telefono,email:s.email,cf:s.cf,tessera_fenalc:s.tessera_fenalc,consenso:s.consenso});
+   await emailjs.send(EMAILJS_SERVICE_ID,"template_socio",{to_email:s.email,to_name:s.nome+' '+s.cognome,numero_socio:numeroSocio,nome:s.nome,cognome:s.cognome,nascita:s.nascita,luogo_nascita:s.luogo_nascita,telefono:s.telefono,email:s.email,cf:s.cf,tessera_fenalc:s.tessera_fenalc});
+   msg.textContent+=' - Mail inviate ✅';
+ }catch(e){msg.textContent+=' - ⚠️ Mail non inviate, ma elenco aggiornato.';}
+ btnSalva.disabled=false;btnSalva.textContent='Invia Iscrizione';
 }
 </script>
 </body>
