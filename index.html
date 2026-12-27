@@ -20,6 +20,17 @@ th{background:#f5c518}
 </style>
 </head>
 <body>
+  <script>
+if(sessionStorage.getItem('authGestione')!=='ok'){
+  let p=prompt('🔒 Password Gestione Soci');
+  if(p==='Tabula.2020'){
+    sessionStorage.setItem('authGestione','ok');
+  }else{
+    document.body.innerHTML='<h2 style="font-family:Arial;text-align:center;margin-top:50px">❌ Password errata</h2>';
+    throw new Error('Accesso negato');
+  }
+}
+</script>
 <h1>🏍️ Tabula Rasa Garage</h1>
 <p>Gestione Soci</p>
 
