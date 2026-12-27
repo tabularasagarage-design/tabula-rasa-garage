@@ -44,8 +44,8 @@ button{padding:11px 14px;border:0;border-radius:8px;font-size:15px;cursor:pointe
 const SUPABASE_URL="https://bezdujwjlebelthfmqkx.supabase.co";
 const SUPABASE_KEY="sb_publishable_gyzrc0TA4hCKU-il8WY-bw_lgMgtKgJ";
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const EMAILJS_PUBLIC_KEY="INSERISCI_PUBLIC_KEY";
-const EMAILJS_SERVICE_ID="INSERISCI_SERVICE_ID";
+const EMAILJS_PUBLIC_KEY="dLPjLaJZwLzTHCHiK";
+const EMAILJS_SERVICE_ID="service_zt24evp";
 const EMAIL_ASSOCIAZIONE="tabularasagarage@gmail.com";
 try{emailjs.init(EMAILJS_PUBLIC_KEY);}catch(e){}
 let fotoTesseraData='';
@@ -69,8 +69,8 @@ async function salva(){
  }catch(e){msg.style.color='#b00';msg.textContent='❌ Errore salvataggio elenco: '+e.message;btnSalva.disabled=false;btnSalva.textContent='Invia Iscrizione';return;}
  // AZIONE 2: MAIL, SEPARATA
  try{
-   await emailjs.send(EMAILJS_SERVICE_ID,"template_associazione",{to_email:EMAIL_ASSOCIAZIONE,numero_socio:numeroSocio,nome:s.nome,cognome:s.cognome,nascita:s.nascita,luogo_nascita:s.luogo_nascita,telefono:s.telefono,email:s.email,cf:s.cf,tessera_fenalc:s.tessera_fenalc,consenso:s.consenso});
-   await emailjs.send(EMAILJS_SERVICE_ID,"template_socio",{to_email:s.email,to_name:s.nome+' '+s.cognome,numero_socio:numeroSocio,nome:s.nome,cognome:s.cognome,nascita:s.nascita,luogo_nascita:s.luogo_nascita,telefono:s.telefono,email:s.email,cf:s.cf,tessera_fenalc:s.tessera_fenalc});
+   await emailjs.send(EMAILJS_SERVICE_ID,"template_ng5gdwr",{to_email:EMAIL_ASSOCIAZIONE,numero_socio:numeroSocio,nome:s.nome,cognome:s.cognome,nascita:s.nascita,luogo_nascita:s.luogo_nascita,telefono:s.telefono,email:s.email,cf:s.cf,tessera_fenalc:s.tessera_fenalc,consenso:s.consenso});
+   await emailjs.send(EMAILJS_SERVICE_ID,"template_pjppsry",{to_email:s.email,to_name:s.nome+' '+s.cognome,numero_socio:numeroSocio,nome:s.nome,cognome:s.cognome,nascita:s.nascita,luogo_nascita:s.luogo_nascita,telefono:s.telefono,email:s.email,cf:s.cf,tessera_fenalc:s.tessera_fenalc});
    msg.textContent+=' - Mail inviate ✅';
  }catch(e){msg.textContent+=' - ⚠️ Mail non inviate, ma elenco aggiornato.';}
  btnSalva.disabled=false;btnSalva.textContent='Invia Iscrizione';
