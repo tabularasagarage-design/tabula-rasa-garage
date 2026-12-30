@@ -1,26 +1,79 @@
 <!DOCTYPE html>
-<html lang="it"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Iscrizione Tabula Rasa Garage</title>
-<style>body{font-family:Arial;background:#111;color:#fff;padding:15px}input,select{width:100%;padding:10px;margin:5px 0;border-radius:8px;border:0}button{width:100%;padding:12px;background:#f5c518;border:0;border-radius:8px;font-weight:bold}</style>
-</head><body>
-<h1>Iscrizione - Tabula Rasa Garage</h1>
-<input id="nome" placeholder="Nome *"><input id="cognome" placeholder="Cognome *">
-<input id="nascita" type="date"><input id="indirizzo" placeholder="Indirizzo">
-<input id="telefono" placeholder="Telefono"><input id="email" placeholder="Email">
-<select id="tipo"><option value="socio">Socio - 10€</option><option value="socio sostenitore">Socio sostenitore - 20€</option><option value="socio junior">Socio junior - 5€</option></select>
-<button onclick="salva()">INVIA ISCRIZIONE</button><p id="msg"></p>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iscrizione - Tabula Rasa Garage</title>
+<style>
+body{font-family:Arial;background:#111;color:#fff;margin:0;padding:15px}
+h1{color:#f5c518}
+input{width:100%;padding:12px;margin:6px 0 15px;border-radius:8px;border:0;box-sizing:border-box}
+button{width:100%;padding:14px;background:#f5c518;border:0;border-radius:8px;font-weight:bold;cursor:pointer}
+img{max-width:100%;border-radius:8px;margin:5px 0 15px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<h1>TABULA RASA GARAGE</h1>
+<h2>Iscrizione socio FENALC</h2>
+
+<label>Nome *</label>
+<input id="nome" placeholder="Nome">
+
+<label>Cognome *</label>
+<input id="cognome" placeholder="Cognome">
+
+<label>Codice Fiscale *</label>
+<input id="codice_fiscale" placeholder="Codice Fiscale" style="text-transform:uppercase">
+
+<label>Tessera FENALC (numero) *</label>
+<input id="tessera_fenalc" placeholder="Numero tessera FENALC">
+
+<label>Scansione tessera FENALC - FRONTE *</label>
+<input type="file" accept="image/*" onchange="carica(event,'fronte')">
+<img id="anteprima_fronte" class="hidden">
+
+<label>Scansione tessera FENALC - RETRO *</label>
+<input type="file" accept="image/*" onchange="carica(event,'retro')">
+<img id="anteprima_retro" class="hidden">
+
+<button onclick="salva()">INVIA ISCRIZIONE</button>
+<p id="msg"></p>
+
 <script>
 const SUPABASE_URL='https://bezdujwjlebelthfmqkx.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_gyzrc0TA4hCKU-il8WY-bw_lgMgtKgJ';
+let foto_fronte='', foto_retro='';
+
+function carica(e,tipo){
+const f=e.target.files[0]; if(!f)return;
+const r=new FileReader();
+r.onload=()=>{
+if(tipo==='fronte'){foto_fronte=r.result; document.getElementById('anteprima_fronte').src=r.result; document.getElementById('anteprima_fronte').classList.remove('hidden');}
+else{foto_retro=r.result; document.getElementById('anteprima_retro').src=r.result; document.getElementById('anteprima_retro').classList.remove('hidden');}
+};
+r.readAsDataURL(f);
+}
+
 async function salva(){
 const nome=document.getElementById('nome').value.trim();
 const cognome=document.getElementById('cognome').value.trim();
-if(!nome||!cognome){document.getElementById('msg').textContent='Inserisci nome e cognome';return;}
+const codice_fiscale=document.getElementById('codice_fiscale').value.trim().toUpperCase();
+const tessera_fenalc=document.getElementById('tessera_fenalc').value.trim();
+if(!nome||!cognome||!codice_fiscale||!tessera_fenalc){document.getElementById('msg').textContent='Compila nome, cognome, codice fiscale e tessera FENALC'; return;}
+if(!foto_fronte||!foto_retro){document.getElementById('msg').textContent='Carica fronte E retro della tessera FENALC'; return;}
 document.getElementById('msg').textContent='Invio in corso...';
-const dati={nome,cognome,nascita:document.getElementById('nascita').value||null,indirizzo:document.getElementById('indirizzo').value,telefono:document.getElementById('telefono').value,email:document.getElementById('email').value,tipo:document.getElementById('tipo').value,paga:'no',data_iscrizione:new Date().toISOString().slice(0,10),stato_pagamento:'no'};
+const dati={nome,cognome,codice_fiscale,tessera_fenalc,foto_fronte,foto_retro,data_iscrizione:new Date().toISOString().slice(0,10)};
 try{
-const res=await fetch(SUPABASE_URL+'/rest/v1/soci',{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify(dati)});
+const res=await fetch(SUPABASE_URL+'/rest/v1/soci',{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify(dati)});
 if(!res.ok)throw new Error(await res.text());
 document.getElementById('msg').textContent='Iscrizione inviata! Grazie.';
-}catch(e){document.getElementById('msg').textContent='Errore: '+e.message;}
+['nome','cognome','codice_fiscale','tessera_fenalc'].forEach(id=>document.getElementById(id).value='');
+foto_fronte=''; foto_retro='';
+document.getElementById('anteprima_fronte').classList.add('hidden');
+document.getElementById('anteprima_retro').classList.add('hidden');
+}catch(err){document.getElementById('msg').textContent='Errore: '+err.message; alert('Errore: '+err.message);}
 }
-</script></body></html>
+</script>
+</body>
+</html>
