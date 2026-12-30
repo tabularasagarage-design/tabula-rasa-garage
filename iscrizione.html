@@ -28,7 +28,7 @@ button{padding:11px 14px;border:0;border-radius:8px;font-size:15px;cursor:pointe
 <h2>Modulo di Iscrizione</h2>
 <label>Nome <span class="obbl">*</span></label><input id="nome" placeholder="MARIO">
 <label>Cognome <span class="obbl">*</span></label><input id="cognome" placeholder="ROSSI">
-<div class="row"><div><label>Data di nascita <span class="obbl">*</span></label><input id="nascita" type="date" style="text-transform:none"></div><div><label>Luogo di nascita <span class="obbl">*</span></label><input id="luogoNascita" placeholder="MILANO"></div></div>
+
 <label>Telefono <span class="obbl">*</span></label><input id="telefono" type="tel" style="text-transform:none">
 <label>Email <span class="obbl">*</span></label><input id="email" type="email" style="text-transform:none">
 <label>Codice Fiscale <span class="obbl">*</span></label><input id="cf" maxlength="16">
@@ -53,8 +53,8 @@ function mostraTab(t){tabManuale.classList.toggle('active',t==='manuale');tabSca
 function caricaTessera(i){let f=i.files[0];if(!f)return;let r=new FileReader();r.onload=e=>{fotoTesseraData=e.target.result;previewTessera.src=fotoTesseraData;previewTessera.style.display='block';};r.readAsDataURL(f);}
 async function scansiona(input){let file=input.files[0];if(!file)return;let url=URL.createObjectURL(file);preview.src=url;preview.style.display='block';status.textContent='⏳ Leggo la carta...';try{const{data:{text}}=await Tesseract.recognize(url,'ita');let m=text.toUpperCase().match(/[A-Z]{6}\d{2}[A-Z]\d{2}[A-Z]\d{3}[A-Z]/);if(m)cf.value=m[0];let d=text.match(/(\d{2})[\/.\-](\d{2})[\/.\-](\d{4})/);if(d)nascita.value=`${d[3]}-${d[2]}-${d[1]}`;let righe=text.split('\n').map(r=>r.trim());righe.forEach((r,i)=>{if(r.toUpperCase().includes('COGNOME')&&righe[i+1])cognome.value=righe[i+1].replace(/[^A-ZÀÈÉÌÒÙ ]/gi,'').trim().toUpperCase();if(r.toUpperCase().includes('NOME')&&righe[i+1])nome.value=righe[i+1].replace(/[^A-ZÀÈÉÌÒÙ ]/gi,'').trim().toUpperCase();});status.textContent='✅ Verifica e completa.';URL.revokeObjectURL(url);input.value='';}catch(e){status.textContent='❌ Riprova o usa manuale.';}}
 async function salva(){
- let s={nome:nome.value.trim().toUpperCase(),cognome:cognome.value.trim().toUpperCase(),nascita:nascita.value,luogo_nascita:luogoNascita.value.trim().toUpperCase(),telefono:telefono.value.trim(),email:email.value.trim().toLowerCase(),cf:cf.value.trim().toUpperCase(),tessera_fenalc:tesseraFenalC.value.trim(),foto_tessera:fotoTesseraData,consenso:consenso.checked?'SI':'NO',data_consenso:new Date().toISOString().slice(0,10)};
- if(!s.nome||!s.cognome||!s.nascita||!s.luogo_nascita||!s.telefono||!s.email||!s.cf||!s.tessera_fenalc||!s.foto_tessera){msg.style.color='#b00';msg.textContent='⚠️ Compila TUTTI i campi e foto tessera';return;}
+let s={nome:nome.value.trim().toUpperCase(),cognome:cognome.value.trim().toUpperCase(),telefono:telefono.value.trim(),email:email.value.trim().toLowerCase(),cf:cf.value.trim().toUpperCase(),tessera_finale:tessera_finale.value.trim(),foto_tessera:foto_tessera.value.trim(),sesso:sesso.value,tipo:tipo.value,motore:motore.value,abbigliamento:abbigliamento.value,taglia:taglia.value,consenso:consenso.checked};
+if(!s.nome||!s.cognome||!s.telefono||!s.email||!s.cf||!s.tessera_finale||!s.foto_tessera){msg.style.color='#b00';msg.textContent='⚠️ Compila TUTTI i campi e foto tessera';return;}
  if(s.consenso==='NO'){msg.style.color='#b00';msg.textContent='⚠️ Spunta il consenso privacy';return;}
  if(s.cf.length!==16){msg.style.color='#b00';msg.textContent='CF deve essere 16 caratteri';return;}
  btnSalva.disabled=true;btnSalva.textContent='⏳ Salvataggio elenco...';
@@ -69,9 +69,8 @@ async function salva(){
  }catch(e){msg.style.color='#b00';msg.textContent='❌ Errore salvataggio elenco: '+e.message;btnSalva.disabled=false;btnSalva.textContent='Invia Iscrizione';return;}
  // AZIONE 2: MAIL, SEPARATA
  try{
-   await emailjs.send(EMAILJS_SERVICE_ID,"template_ng5gdwr",{to_email:EMAIL_ASSOCIAZIONE,numero_socio:numeroSocio,nome:s.nome,cognome:s.cognome,nascita:s.nascita,luogo_nascita:s.luogo_nascita,telefono:s.telefono,email:s.email,cf:s.cf,tessera_fenalc:s.tessera_fenalc,consenso:s.consenso});
-   await emailjs.send(EMAILJS_SERVICE_ID,"template_pjppsry",{to_email:s.email,to_name:s.nome+' '+s.cognome,numero_socio:numeroSocio,nome:s.nome,cognome:s.cognome,nascita:s.nascita,luogo_nascita:s.luogo_nascita,telefono:s.telefono,email:s.email,cf:s.cf,tessera_fenalc:s.tessera_fenalc});
-   msg.textContent+=' - Mail inviate ✅';
+  await emailjs.send(EMAILJS_SERVICE_ID,"template_ng5gdwr",{to_email:EMAIL_ASSOCIAZIONE,numero_socio:numeroSocio,nome:s.nome,cognome:s.cognome,telefono:s.telefono,email:s.email,cf:s.cf,tessera_fenalc:s.tessera_fenalc,consenso:s.consenso});
+await emailjs.send(EMAILJS_SERVICE_ID,"template_pjppsry",{to_email:s.email,to_name:s.nome+' '+s.cognome,numero_socio:numeroSocio,nome:s.nome,cognome:s.cognome,telefono:s.telefono,email:s.email,cf:s.cf,tessera_fenalc:s.tessera_fenalc});
  }catch(e){msg.textContent+=' - ⚠️ Mail non inviate, ma elenco aggiornato.';}
  btnSalva.disabled=false;btnSalva.textContent='Invia Iscrizione';
 }
