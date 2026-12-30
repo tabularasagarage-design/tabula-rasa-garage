@@ -3,106 +3,123 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tabula Rasa Garage - Soci FENALC</title>
+<title>Tabula Rasa Garage - Elenco Soci</title>
 <style>
 body{font-family:Arial;background:#111;color:#fff;margin:0;padding:15px}
 h1{color:#f5c518}
 input{width:100%;padding:12px;margin:6px 0 15px;border-radius:8px;border:0;box-sizing:border-box}
-button{width:100%;padding:14px;background:#f5c518;border:0;border-radius:8px;font-weight:bold;cursor:pointer}
-img{max-width:100%;border-radius:8px;margin:5px 0 15px}
+button{padding:12px;background:#f5c518;border:0;border-radius:8px;font-weight:bold;cursor:pointer;margin:3px}
+.scarica{width:100%;padding:14px}
+table{width:100%;border-collapse:collapse;background:#fff;color:#000;font-size:14px}
+th,td{border:1px solid #999;padding:8px;text-align:left;vertical-align:middle}
+th{background:#f5c518}
+tr:nth-child(even){background:#eee}
+td img{width:90px;border-radius:6px;display:block}
+.modifica{background:#2277cc;color:#fff}
+.elimina{background:#c00;color:#fff}
+.tabella{overflow-x:auto}
 .hidden{display:none}
-.card{background:#222;padding:12px;border-radius:10px;margin:10px 0}
+.si{color:green;font-weight:bold;font-size:18px;text-align:center}
+.no{color:red;font-weight:bold;text-align:center}
 </style>
 </head>
 <body>
+
+<div id="login">
 <h1>TABULA RASA GARAGE</h1>
-<h2>Registrazione socio FENALC</h2>
+<h2>Accesso riservato</h2>
+<input id="password" type="password" placeholder="Password">
+<button class="scarica" onclick="accedi()">ENTRA</button>
+<p id="msgLogin"></p>
+</div>
 
-<label>Nome *</label>
-<input id="nome" placeholder="Nome">
-
-<label>Cognome *</label>
-<input id="cognome" placeholder="Cognome">
-
-<label>Cellulare *</label>
-<input id="telefono" type="tel" placeholder="Cellulare">
-
-<label>Codice Fiscale *</label>
-<input id="codice_fiscale" placeholder="Codice Fiscale" style="text-transform:uppercase">
-
-<label>Tessera FENALC (numero) *</label>
-<input id="tessera_fenalc" placeholder="Numero tessera FENALC">
-
-<label>Scansione tessera FENALC - FRONTE *</label>
-<input type="file" accept="image/*" onchange="carica(event,'fronte')">
-<img id="anteprima_fronte" class="hidden">
-
-<label>Scansione tessera FENALC - RETRO *</label>
-<input type="file" accept="image/*" onchange="carica(event,'retro')">
-<img id="anteprima_retro" class="hidden">
-
-<button onclick="salva()">SALVA SOCIO</button>
-<p id="msg"></p>
-
-<hr>
-<h2>Elenco soci</h2>
-<input id="cerca" placeholder="Cerca nome, cognome, cellulare, CF, tessera..." oninput="caricaSoci()">
-<div id="lista"></div>
+<div id="gestione" class="hidden">
+<h1>TABULA RASA GARAGE</h1>
+<h2>Elenco soci FENALC</h2>
+<input id="cerca" placeholder="Cerca nome, cognome, cellulare, CF, tessera..." oninput="mostraSoci()">
+<button class="scarica" onclick="scaricaCSV()">SCARICA EXCEL / CSV</button>
+<div class="tabella"><div id="lista">Caricamento...</div></div>
+</div>
 
 <script>
+const PASSWORD='Tabula.2020';
 const SUPABASE_URL='https://bezdujwjlebelthfmqkx.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_gyzrc0TA4hCKU-il8WY-bw_lgMgtKgJ';
-let foto_fronte='', foto_retro='';
+let soci=[];
 
-function carica(e,tipo){
-const f=e.target.files[0]; if(!f)return;
-const r=new FileReader();
-r.onload=()=>{
-if(tipo==='fronte'){foto_fronte=r.result; document.getElementById('anteprima_fronte').src=r.result; document.getElementById('anteprima_fronte').classList.remove('hidden');}
-else{foto_retro=r.result; document.getElementById('anteprima_retro').src=r.result; document.getElementById('anteprima_retro').classList.remove('hidden');}
-};
-r.readAsDataURL(f);
-}
-
-async function salva(){
-const nome=document.getElementById('nome').value.trim();
-const cognome=document.getElementById('cognome').value.trim();
-const telefono=document.getElementById('telefono').value.trim();
-const codice_fiscale=document.getElementById('codice_fiscale').value.trim().toUpperCase();
-const tessera_fenalc=document.getElementById('tessera_fenalc').value.trim();
-if(!nome||!cognome||!telefono||!codice_fiscale||!tessera_fenalc){document.getElementById('msg').textContent='Compila tutti i campi: nome, cognome, cellulare, codice fiscale e tessera FENALC'; return;}
-if(!foto_fronte||!foto_retro){document.getElementById('msg').textContent='Carica fronte E retro della tessera FENALC'; return;}
-document.getElementById('msg').textContent='Invio in corso...';
-const dati={nome,cognome,telefono,codice_fiscale,tessera_fenalc,foto_fronte,foto_retro,data_iscrizione:new Date().toISOString().slice(0,10)};
-try{
-const res=await fetch(SUPABASE_URL+'/rest/v1/soci',{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify(dati)});
-if(!res.ok)throw new Error(await res.text());
-document.getElementById('msg').textContent='Salvato!';
-['nome','cognome','telefono','codice_fiscale','tessera_fenalc'].forEach(id=>document.getElementById(id).value='');
-foto_fronte=''; foto_retro='';
-document.getElementById('anteprima_fronte').classList.add('hidden');
-document.getElementById('anteprima_retro').classList.add('hidden');
+function accedi(){
+if(document.getElementById('password').value!==PASSWORD){document.getElementById('msgLogin').textContent='Password sbagliata'; return;}
+sessionStorage.setItem('accesso','si');
+document.getElementById('login').classList.add('hidden');
+document.getElementById('gestione').classList.remove('hidden');
 caricaSoci();
-}catch(err){document.getElementById('msg').textContent='Errore: '+err.message; alert('Errore: '+err.message);}
+}
+document.getElementById('password').addEventListener('keydown',e=>{if(e.key==='Enter')accedi();});
+if(sessionStorage.getItem('accesso')==='si'){
+document.getElementById('login').classList.add('hidden');
+document.getElementById('gestione').classList.remove('hidden');
+caricaSoci();
 }
 
 async function caricaSoci(){
 try{
 const res=await fetch(SUPABASE_URL+'/rest/v1/soci?select=*&order=cognome',{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY}});
-const soci=await res.json();
+soci=await res.json();
 if(!Array.isArray(soci))throw new Error(JSON.stringify(soci));
-const q=(document.getElementById('cerca').value||'').toLowerCase();
-const f=soci.filter(s=>((s.nome||'')+' '+(s.cognome||'')+' '+(s.telefono||'')+' '+(s.codice_fiscale||'')+' '+(s.tessera_fenalc||'')).toLowerCase().includes(q));
-document.getElementById('lista').innerHTML=f.map(s=>`<div class="card"><b>${s.nome} ${s.cognome}</b><br>Cellulare: ${s.telefono||''}<br>CF: ${s.codice_fiscale||''}<br>Tessera FENALC: ${s.tessera_fenalc||''}<br>${s.foto_fronte?`<img src="${s.foto_fronte}">`:''}${s.foto_retro?`<img src="${s.foto_retro}">`:''}<button onclick="elimina(${s.id})">Elimina</button></div>`).join('')||'Nessun socio';
+mostraSoci();
 }catch(e){document.getElementById('lista').textContent='Errore caricamento: '+e.message;}
 }
 
-async function elimina(id){
-if(!confirm('Eliminare questo socio?'))return;
-await fetch(SUPABASE_URL+'/rest/v1/soci?id=eq.'+id,{method:'DELETE',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY}});
-caricaSoci();
+function mostraSoci(){
+const q=(document.getElementById('cerca').value||'').toLowerCase();
+const f=soci.filter(s=>((s.nome||'')+' '+(s.cognome||'')+' '+(s.telefono||'')+' '+(s.codice_fiscale||'')+' '+(s.tessera_fenalc||'')).toLowerCase().includes(q));
+let html='<table><tr><th>Nome</th><th>Cognome</th><th>Cellulare</th><th>Codice Fiscale</th><th>Tessera FENALC</th><th>Data</th><th>Privacy</th><th>Regolamento</th><th>Fronte</th><th>Retro</th><th>Azioni</th></tr>';
+html+=f.map(s=>`<tr>
+<td>${s.nome||''}</td><td>${s.cognome||''}</td><td>${s.telefono||''}</td>
+<td>${s.codice_fiscale||''}</td><td>${s.tessera_fenalc||''}</td><td>${s.data_iscrizione||''}</td>
+<td class="${s.consenso_privacy?'si':'no'}">${s.consenso_privacy?'✓':'✗'}</td>
+<td class="${s.consenso_regolamento?'si':'no'}">${s.consenso_regolamento?'✓':'✗'}</td>
+<td>${s.foto_fronte?`<a href="${s.foto_fronte}" target="_blank"><img src="${s.foto_fronte}"></a>`:'-'}</td>
+<td>${s.foto_retro?`<a href="${s.foto_retro}" target="_blank"><img src="${s.foto_retro}"></a>`:'-'}</td>
+<td><button class="modifica" onclick="modifica(${s.id})">Modifica</button><button class="elimina" onclick="elimina(${s.id})">Elimina</button></td></tr>`).join('');
+html+='</table>';
+document.getElementById('lista').innerHTML=f.length?html:'Nessun socio';
 }
+
+async function modifica(id){
+const s=soci.find(x=>x.id===id); if(!s)return;
+const nome=prompt('Nome',s.nome||''); if(nome===null)return;
+const cognome=prompt('Cognome',s.cognome||''); if(cognome===null)return;
+const telefono=prompt('Cellulare',s.telefono||''); if(telefono===null)return;
+const codice_fiscale=prompt('Codice Fiscale',s.codice_fiscale||''); if(codice_fiscale===null)return;
+const tessera_fenalc=prompt('Tessera FENALC',s.tessera_fenalc||''); if(tessera_fenalc===null)return;
+if(!nome.trim()||!cognome.trim()||!telefono.trim()||!codice_fiscale.trim()||!tessera_fenalc.trim()){alert('Tutti i campi sono obbligatori'); return;}
+const dati={nome:nome.trim(),cognome:cognome.trim(),telefono:telefono.trim(),codice_fiscale:codice_fiscale.trim().toUpperCase(),tessera_fenalc:tessera_fenalc.trim()};
+try{
+const res=await fetch(SUPABASE_URL+'/rest/v1/soci?id=eq.'+id,{method:'PATCH',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify(dati)});
+if(!res.ok)throw new Error(await res.text());
+alert('Socio modificato!'); caricaSoci();
+}catch(e){alert('Errore modifica: '+e.message);}
+}
+
+async function elimina(id){
+const s=soci.find(x=>x.id===id);
+if(!confirm('Eliminare '+(s?s.nome+' '+s.cognome:'questo socio')+'?'))return;
+try{
+const res=await fetch(SUPABASE_URL+'/rest/v1/soci?id=eq.'+id,{method:'DELETE',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY}});
+if(!res.ok)throw new Error(await res.text());
 caricaSoci();
+}catch(e){alert('Errore elimina: '+e.message);}
+}
+
+function scaricaCSV(){
+const righe=[['Nome','Cognome','Cellulare','Codice Fiscale','Tessera FENALC','Data iscrizione','Consenso Privacy','Regolamento Tabula Rasa Garage']];
+soci.forEach(s=>righe.push([s.nome||'',s.cognome||'',s.telefono||'',s.codice_fiscale||'',s.tessera_fenalc||'',s.data_iscrizione||'',s.consenso_privacy?'SI':'NO',s.consenso_regolamento?'SI':'NO']));
+const csv='\uFEFF'+righe.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\n');
+const a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+a.download='soci_tabula_rasa.csv'; a.click();
+}
 </script>
 </body>
 </html>
