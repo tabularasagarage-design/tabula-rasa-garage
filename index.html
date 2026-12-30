@@ -20,6 +20,7 @@ tr:nth-child(even){background:#eee}
 td img{width:90px;border-radius:6px;display:block}
 .modifica{background:#2277cc;color:#fff}
 .elimina{background:#c00;color:#fff}
+.foto{background:#555;color:#fff;font-size:12px;padding:8px}
 .tabella{overflow-x:auto}
 .hidden{display:none}
 .si{color:green;font-weight:bold;font-size:18px;text-align:center}
@@ -45,11 +46,13 @@ td img{width:90px;border-radius:6px;display:block}
 <button class="scarica" onclick="scaricaCSV()">SCARICA EXCEL</button>
 <div class="tabella"><div id="lista">Caricamento...</div></div>
 </div>
+<input type="file" id="fileFoto" accept="image/*" class="hidden">
 <script>
 const PASSWORD='Tabula.2020';
 const SUPABASE_URL='https://bezdujwjlebelthfmqkx.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_gyzrc0TA4hCKU-il8WY-bw_lgMgtKgJ';
 let soci=[];
+let fotoDaCambiare=null;
 function accedi(){
 if(document.getElementById('password').value!==PASSWORD){document.getElementById('msgLogin').textContent='Password sbagliata'; return;}
 sessionStorage.setItem('accesso','si');
@@ -81,12 +84,40 @@ html+=f.map(s=>`<tr>
 <td>${s.codice_fiscale||''}</td><td>${s.tessera_fenalc||''}</td><td>${s.data_iscrizione||''}</td>
 <td class="${s.consenso_privacy?'si':'no'}">${s.consenso_privacy?'✓':'✗'}</td>
 <td class="${s.consenso_regolamento?'si':'no'}">${s.consenso_regolamento?'✓':'✗'}</td>
-<td>${s.foto_fronte?`<a href="${s.foto_fronte}" target="_blank"><img src="${s.foto_fronte}"></a>`:'-'}</td>
-<td>${s.foto_retro?`<a href="${s.foto_retro}" target="_blank"><img src="${s.foto_retro}"></a>`:'-'}</td>
+<td>${s.foto_fronte?`<a href="${s.foto_fronte}" target="_blank"><img src="${s.foto_fronte}"></a>`:'-'}<button class="foto" onclick="scegliFoto(${s.id},'foto_fronte')">Cambia foto</button></td>
+<td>${s.foto_retro?`<a href="${s.foto_retro}" target="_blank"><img src="${s.foto_retro}"></a>`:'-'}<button class="foto" onclick="scegliFoto(${s.id},'foto_retro')">Cambia foto</button></td>
 <td><button class="modifica" onclick="modifica(${s.id})">Modifica</button><button class="elimina" onclick="elimina(${s.id})">Elimina</button></td></tr>`).join('');
 html+='</table>';
 document.getElementById('lista').innerHTML=f.length?html:'Nessun socio';
 }
+function scegliFoto(id,campo){
+fotoDaCambiare={id:id,campo:campo};
+const input=document.getElementById('fileFoto');
+input.value='';
+input.click();
+}
+document.getElementById('fileFoto').addEventListener('change',async function(){
+const file=this.files[0];
+if(!file||!fotoDaCambiare)return;
+const s=soci.find(x=>x.id===fotoDaCambiare.id);
+const urlVecchia=s?(s.foto_fronte||s.foto_retro||''):'';
+let bucket='foto';
+const m=urlVecchia.match(/\/object\/public\/([^\/]+)\//);
+if(m)bucket=m[1];
+const est=file.name.split('.').pop();
+const percorso=Date.now()+'_'+fotoDaCambiare.id+'_'+fotoDaCambiare.campo+'.'+est;
+try{
+alert('Caricamento foto in corso...');
+const up=await fetch(SUPABASE_URL+'/storage/v1/object/'+bucket+'/'+percorso,{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY,'Content-Type':file.type,'x-upsert':'true'},body:file});
+if(!up.ok)throw new Error(await up.text());
+const nuovaUrl=SUPABASE_URL+'/storage/v1/object/public/'+bucket+'/'+percorso;
+const dati={}; dati[fotoDaCambiare.campo]=nuovaUrl;
+const res=await fetch(SUPABASE_URL+'/rest/v1/soci?id=eq.'+fotoDaCambiare.id,{method:'PATCH',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify(dati)});
+if(!res.ok)throw new Error(await res.text());
+alert('Foto cambiata!');
+caricaSoci();
+}catch(e){alert('Errore cambio foto: '+e.message);}
+});
 async function modifica(id){
 const s=soci.find(x=>x.id===id); if(!s)return;
 const nome=prompt('Nome',s.nome||''); if(nome===null)return;
@@ -94,8 +125,20 @@ const cognome=prompt('Cognome',s.cognome||''); if(cognome===null)return;
 const telefono=prompt('Cellulare',s.telefono||''); if(telefono===null)return;
 const codice_fiscale=prompt('Codice Fiscale',s.codice_fiscale||''); if(codice_fiscale===null)return;
 const tessera_fenalc=prompt('Tessera FENALC',s.tessera_fenalc||''); if(tessera_fenalc===null)return;
-if(!nome.trim()||!cognome.trim()||!telefono.trim()||!codice_fiscale.trim()||!tessera_fenalc.trim()){alert('Tutti i campi sono obbligatori'); return;}
-const dati={nome:nome.trim(),cognome:cognome.trim(),telefono:telefono.trim(),codice_fiscale:codice_fiscale.trim().toUpperCase(),tessera_fenalc:tessera_fenalc.trim()};
+const data_iscrizione=prompt('Data iscrizione (AAAA-MM-GG)',s.data_iscrizione||''); if(data_iscrizione===null)return;
+const privacy=prompt('Consenso Privacy: scrivi SI oppure NO',s.consenso_privacy?'SI':'NO'); if(privacy===null)return;
+const regolamento=prompt('Regolamento Tabula Rasa Garage: scrivi SI oppure NO',s.consenso_regolamento?'SI':'NO'); if(regolamento===null)return;
+if(!nome.trim()||!cognome.trim()||!telefono.trim()||!codice_fiscale.trim()||!tessera_fenalc.trim()||!data_iscrizione.trim()){alert('Tutti i campi sono obbligatori'); return;}
+const dati={
+nome:nome.trim(),
+cognome:cognome.trim(),
+telefono:telefono.trim(),
+codice_fiscale:codice_fiscale.trim().toUpperCase(),
+tessera_fenalc:tessera_fenalc.trim(),
+data_iscrizione:data_iscrizione.trim(),
+consenso_privacy:privacy.trim().toUpperCase()==='SI',
+consenso_regolamento:regolamento.trim().toUpperCase()==='SI'
+};
 try{
 const res=await fetch(SUPABASE_URL+'/rest/v1/soci?id=eq.'+id,{method:'PATCH',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify(dati)});
 if(!res.ok)throw new Error(await res.text());
