@@ -27,7 +27,6 @@ td img{width:90px;border-radius:6px;display:block}
 </style>
 </head>
 <body>
-
 <div id="login">
 <h1>TABULA RASA GARAGE</h1>
 <h2>Accesso riservato</h2>
@@ -35,7 +34,6 @@ td img{width:90px;border-radius:6px;display:block}
 <button class="scarica" onclick="accedi()">ENTRA</button>
 <p id="msgLogin"></p>
 </div>
-
 <div id="gestione" class="hidden">
 <h1>TABULA RASA GARAGE</h1>
 <h2>Elenco soci FENALC</h2>
@@ -47,13 +45,11 @@ td img{width:90px;border-radius:6px;display:block}
 <button class="scarica" onclick="scaricaCSV()">SCARICA EXCEL / CSV</button>
 <div class="tabella"><div id="lista">Caricamento...</div></div>
 </div>
-
 <script>
 const PASSWORD='Tabula.2020';
 const SUPABASE_URL='https://bezdujwjlebelthfmqkx.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_gyzrc0TA4hCKU-il8WY-bw_lgMgtKgJ';
 let soci=[];
-
 function accedi(){
 if(document.getElementById('password').value!==PASSWORD){document.getElementById('msgLogin').textContent='Password sbagliata'; return;}
 sessionStorage.setItem('accesso','si');
@@ -67,7 +63,6 @@ document.getElementById('login').classList.add('hidden');
 document.getElementById('gestione').classList.remove('hidden');
 caricaSoci();
 }
-
 async function caricaSoci(){
 try{
 const res=await fetch(SUPABASE_URL+'/rest/v1/soci?select=*&order=cognome',{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY}});
@@ -76,7 +71,6 @@ if(!Array.isArray(soci))throw new Error(JSON.stringify(soci));
 mostraSoci();
 }catch(e){document.getElementById('lista').textContent='Errore caricamento: '+e.message;}
 }
-
 function mostraSoci(){
 document.getElementById('totaleSoci').textContent=soci.length;
 const q=(document.getElementById('cerca').value||'').toLowerCase();
@@ -93,7 +87,6 @@ html+=f.map(s=>`<tr>
 html+='</table>';
 document.getElementById('lista').innerHTML=f.length?html:'Nessun socio';
 }
-
 async function modifica(id){
 const s=soci.find(x=>x.id===id); if(!s)return;
 const nome=prompt('Nome',s.nome||''); if(nome===null)return;
@@ -109,7 +102,6 @@ if(!res.ok)throw new Error(await res.text());
 alert('Socio modificato!'); caricaSoci();
 }catch(e){alert('Errore modifica: '+e.message);}
 }
-
 async function elimina(id){
 const s=soci.find(x=>x.id===id);
 if(!confirm('Eliminare '+(s?s.nome+' '+s.cognome:'questo socio')+'?'))return;
@@ -119,11 +111,10 @@ if(!res.ok)throw new Error(await res.text());
 caricaSoci();
 }catch(e){alert('Errore elimina: '+e.message);}
 }
-
 function scaricaCSV(){
 const righe=[['Nome','Cognome','Cellulare','Codice Fiscale','Tessera FENALC','Data iscrizione','Consenso Privacy','Regolamento Tabula Rasa Garage']];
 soci.forEach(s=>righe.push([s.nome||'',s.cognome||'',s.telefono||'',s.codice_fiscale||'',s.tessera_fenalc||'',s.data_iscrizione||'',s.consenso_privacy?'SI':'NO',s.consenso_regolamento?'SI':'NO']));
-const csv='\uFEFF'+righe.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\n');
+const csv='sep=;\n'+righe.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\n');
 const a=document.createElement('a');
 a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
 a.download='soci_tabula_rasa.csv'; a.click();
