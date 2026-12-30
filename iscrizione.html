@@ -22,9 +22,8 @@ button{padding:11px 14px;border:0;border-radius:8px;font-size:15px;cursor:pointe
 </head>
 <body>
 <div class="header"><h1>TABULA RASA GARAGE</h1><p>ISCRIZIONE SOCIO • FENALC</p></div>
-<div class="tabs"><div class="tab active" id="tabManuale" onclick="mostraTab('manuale')">✍️ MANUALE</div><div class="tab" id="tabScan" onclick="mostraTab('scan')">📷 CARTA D'IDENTITÀ</div></div>
-<div class="card" id="boxScan" style="display:none"><h2>Scansiona Carta d'Identità</h2><p style="font-size:14px;color:#555">Foto dritta, buona luce. La foto non viene salvata.</p><input type="file" id="foto" accept="image/*" capture="environment" onchange="scansiona(this)"><img id="preview"><p id="status"></p></div>
-<div class="card">
+<div class="tabs"><div class="tab active" id="tabManuale" onclick="mostraTab('manuale')">✍️ MANUALE</div></div>
+
 <h2>Modulo di Iscrizione</h2>
 <label>Nome <span class="obbl">*</span></label><input id="nome" placeholder="MARIO">
 <label>Cognome <span class="obbl">*</span></label><input id="cognome" placeholder="ROSSI">
