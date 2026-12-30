@@ -42,7 +42,7 @@ td img{width:90px;border-radius:6px;display:block}
 <div class="testo">SOCI ISCRITTI</div>
 </div>
 <input id="cerca" placeholder="Cerca nome, cognome, cellulare, CF, tessera..." oninput="mostraSoci()">
-<button class="scarica" onclick="scaricaCSV()">SCARICA EXCEL / CSV</button>
+<button class="scarica" onclick="scaricaCSV()">SCARICA EXCEL</button>
 <div class="tabella"><div id="lista">Caricamento...</div></div>
 </div>
 <script>
@@ -112,12 +112,14 @@ caricaSoci();
 }catch(e){alert('Errore elimina: '+e.message);}
 }
 function scaricaCSV(){
-const righe=[['Nome','Cognome','Cellulare','Codice Fiscale','Tessera FENALC','Data iscrizione','Consenso Privacy','Regolamento Tabula Rasa Garage']];
-soci.forEach(s=>righe.push([s.nome||'',s.cognome||'',s.telefono||'',s.codice_fiscale||'',s.tessera_fenalc||'',s.data_iscrizione||'',s.consenso_privacy?'SI':'NO',s.consenso_regolamento?'SI':'NO']));
-const csv='sep=;\n'+righe.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\n');
+let html='<html><head><meta charset="utf-8"></head><body><table><tr><th>Nome</th><th>Cognome</th><th>Cellulare</th><th>Codice Fiscale</th><th>Tessera FENALC</th><th>Data iscrizione</th><th>Consenso Privacy</th><th>Regolamento Tabula Rasa Garage</th></tr>';
+soci.forEach(s=>{
+html+='<tr><td>'+(s.nome||'')+'</td><td>'+(s.cognome||'')+'</td><td>'+(s.telefono||'')+'</td><td>'+(s.codice_fiscale||'')+'</td><td>'+(s.tessera_fenalc||'')+'</td><td>'+(s.data_iscrizione||'')+'</td><td>'+(s.consenso_privacy?'SI':'NO')+'</td><td>'+(s.consenso_regolamento?'SI':'NO')+'</td></tr>';
+});
+html+='</table></body></html>';
 const a=document.createElement('a');
-a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
-a.download='soci_tabula_rasa.csv'; a.click();
+a.href=URL.createObjectURL(new Blob([html],{type:'application/vnd.ms-excel'}));
+a.download='soci_tabula_rasa.xls'; a.click();
 }
 </script>
 </body>
