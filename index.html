@@ -35,7 +35,6 @@ if(sessionStorage.getItem('authGestione')!=='ok'){
 <p>Gestione Soci</p>
 
 <button class="tab active" onclick="mostraTab('manuale',this)">✍️ Manuale</button>
-<button class="tab" onclick="mostraTab('scansione',this)">📷 Scansione Tessera</button>
 <button class="tab" onclick="mostraTab('elenco',this);caricaSoci()">👥 Elenco Soci</button>
 
 <div id="manuale" class="card">
@@ -48,21 +47,7 @@ if(sessionStorage.getItem('authGestione')!=='ok'){
 <label>Email</label><input id="email" type="email">
 <label>Codice Fiscale</label><input id="codice_fiscale">
 <label>Tessera FENALC</label><input id="tessera_fenalc">
-<label>Foto Tessera</label><input id="fotoTessera" type="file" accept="image/*" onchange="caricaFoto(event)">
-<br><img id="anteprimaFoto" style="max-width:180px;border-radius:10px;display:none">
-<br><br>
-<button onclick="salva()">💾 Salva Socio</button>
-<button onclick="pulisci()">Nuovo / Pulisci</button>
-<p id="msg"></p>
-</div>
 
-<div id="scansione" class="card hidden">
-<h2>Scansione Tessera</h2>
-<input type="file" accept="image/*" onchange="caricaTessera(event)">
-<br><img id="anteprimaTessera" style="max-width:100%;border-radius:10px;display:none">
-<br><br><button onclick="scansiona()">🔍 Scansiona</button>
-<p id="msgScan"></p>
-</div>
 
 <div id="elenco" class="card hidden">
 <h2>Elenco Soci</h2>
