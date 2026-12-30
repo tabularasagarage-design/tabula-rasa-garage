@@ -3,106 +3,96 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tabula Rasa Garage - Soci</title>
+<title>Tabula Rasa Garage - Soci FENALC</title>
 <style>
 body{font-family:Arial;background:#111;color:#fff;margin:0;padding:15px}
 h1{color:#f5c518}
-.tab{padding:10px 15px;background:#333;color:#fff;border:0;border-radius:8px;margin-right:5px;cursor:pointer}
-.tab.active{background:#f5c518;color:#000}
-input,select,textarea{width:100%;padding:10px;margin:5px 0;border-radius:8px;border:0;box-sizing:border-box}
-button{padding:12px;background:#f5c518;border:0;border-radius:8px;font-weight:bold;cursor:pointer;width:100%}
-.card{background:#222;padding:12px;border-radius:10px;margin:10px 0}
+input{width:100%;padding:12px;margin:6px 0 15px;border-radius:8px;border:0;box-sizing:border-box}
+button{width:100%;padding:14px;background:#f5c518;border:0;border-radius:8px;font-weight:bold;cursor:pointer}
+img{max-width:100%;border-radius:8px;margin:5px 0 15px}
 .hidden{display:none}
-img{max-width:100%;border-radius:8px}
+.card{background:#222;padding:12px;border-radius:10px;margin:10px 0}
 </style>
 </head>
 <body>
 <h1>TABULA RASA GARAGE</h1>
-<button class="tab active" onclick="mostraTab('manuale',this)">Inserimento manuale</button>
-<button class="tab" onclick="mostraTab('elenco',this)">Elenco soci</button>
+<h2>Registrazione socio FENALC</h2>
 
-<div id="manuale">
-<h2>Nuovo socio</h2>
-<input id="nome" placeholder="Nome *">
-<input id="cognome" placeholder="Cognome *">
-<label>Data di nascita</label>
-<input id="nascita" type="date">
-<input id="indirizzo" placeholder="Indirizzo">
-<input id="telefono" placeholder="Telefono">
-<input id="email" placeholder="Email">
-<select id="tipo">
-<option value="socio">Socio - 10€</option>
-<option value="socio sostenitore">Socio sostenitore - 20€</option>
-<option value="socio junior">Socio junior - 5€</option>
-</select>
-<select id="paga"><option value="si">Pagato</option><option value="no">Non pagato</option></select>
-<textarea id="note" placeholder="Note"></textarea>
-<label>Foto tessera / documento</label>
-<input type="file" accept="image/*" onchange="caricaFoto(event)">
-<img id="anteprimaFoto" class="hidden">
+<label>Nome *</label>
+<input id="nome" placeholder="Nome">
+
+<label>Cognome *</label>
+<input id="cognome" placeholder="Cognome">
+
+<label>Codice Fiscale *</label>
+<input id="codice_fiscale" placeholder="Codice Fiscale" style="text-transform:uppercase">
+
+<label>Tessera FENALC (numero) *</label>
+<input id="tessera_fenalc" placeholder="Numero tessera FENALC">
+
+<label>Scansione tessera FENALC - FRONTE *</label>
+<input type="file" accept="image/*" onchange="carica(event,'fronte')">
+<img id="anteprima_fronte" class="hidden">
+
+<label>Scansione tessera FENALC - RETRO *</label>
+<input type="file" accept="image/*" onchange="carica(event,'retro')">
+<img id="anteprima_retro" class="hidden">
+
 <button onclick="salva()">SALVA SOCIO</button>
 <p id="msg"></p>
-</div>
 
-<div id="elenco" class="hidden">
-<input id="cerca" placeholder="Cerca socio..." oninput="caricaSoci()">
+<hr>
+<h2>Elenco soci</h2>
+<input id="cerca" placeholder="Cerca nome, cognome, CF, tessera..." oninput="caricaSoci()">
 <div id="lista"></div>
-</div>
 
 <script>
 const SUPABASE_URL='https://bezdujwjlebelthfmqkx.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_gyzrc0TA4hCKU-il8WY-bw_lgMgtKgJ';
-let soci=[], fotoTesseraData='';
+let foto_fronte='', foto_retro='';
 
-function mostraTab(id,btn){
-['manuale','elenco'].forEach(x=>document.getElementById(x).classList.add('hidden'));
-document.getElementById(id).classList.remove('hidden');
-document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
-if(btn)btn.classList.add('active');
-if(id==='elenco')caricaSoci();
-}
-function caricaFoto(e){
+function carica(e,tipo){
 const f=e.target.files[0]; if(!f)return;
 const r=new FileReader();
-r.onload=()=>{fotoTesseraData=r.result; const a=document.getElementById('anteprimaFoto'); a.src=fotoTesseraData; a.classList.remove('hidden');};
+r.onload=()=>{
+if(tipo==='fronte'){foto_fronte=r.result; document.getElementById('anteprima_fronte').src=r.result; document.getElementById('anteprima_fronte').classList.remove('hidden');}
+else{foto_retro=r.result; document.getElementById('anteprima_retro').src=r.result; document.getElementById('anteprima_retro').classList.remove('hidden');}
+};
 r.readAsDataURL(f);
 }
+
 async function salva(){
 const nome=document.getElementById('nome').value.trim();
 const cognome=document.getElementById('cognome').value.trim();
-if(!nome||!cognome){document.getElementById('msg').textContent='Inserisci nome e cognome'; return;}
+const codice_fiscale=document.getElementById('codice_fiscale').value.trim().toUpperCase();
+const tessera_fenalc=document.getElementById('tessera_fenalc').value.trim();
+if(!nome||!cognome||!codice_fiscale||!tessera_fenalc){document.getElementById('msg').textContent='Compila nome, cognome, codice fiscale e tessera FENALC'; return;}
+if(!foto_fronte||!foto_retro){document.getElementById('msg').textContent='Carica fronte E retro della tessera FENALC'; return;}
 document.getElementById('msg').textContent='Invio in corso...';
-const dati={nome,cognome,
-nascita:document.getElementById('nascita').value||null,
-indirizzo:document.getElementById('indirizzo').value,
-telefono:document.getElementById('telefono').value,
-email:document.getElementById('email').value,
-tipo:document.getElementById('tipo').value,
-paga:document.getElementById('paga').value,
-note:document.getElementById('note').value,
-foto_tessera:fotoTesseraData||null,
-data_iscrizione:new Date().toISOString().slice(0,10),
-stato_pagamento:document.getElementById('paga').value};
+const dati={nome,cognome,codice_fiscale,tessera_fenalc,foto_fronte,foto_retro,data_iscrizione:new Date().toISOString().slice(0,10)};
 try{
-const res=await fetch(SUPABASE_URL+'/rest/v1/soci',{method:'POST',
-headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY,'Content-Type':'application/json',Prefer:'return=representation'},
-body:JSON.stringify(dati)});
+const res=await fetch(SUPABASE_URL+'/rest/v1/soci',{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify(dati)});
 if(!res.ok)throw new Error(await res.text());
-document.getElementById('msg').textContent='Socio salvato!';
-['nome','cognome','nascita','indirizzo','telefono','email','note'].forEach(id=>document.getElementById(id).value='');
-fotoTesseraData=''; document.getElementById('anteprimaFoto').classList.add('hidden');
+document.getElementById('msg').textContent='Salvato!';
+['nome','cognome','codice_fiscale','tessera_fenalc'].forEach(id=>document.getElementById(id).value='');
+foto_fronte=''; foto_retro='';
+document.getElementById('anteprima_fronte').classList.add('hidden');
+document.getElementById('anteprima_retro').classList.add('hidden');
 caricaSoci();
-}catch(err){document.getElementById('msg').textContent='Errore: '+err.message; alert('Errore salvataggio: '+err.message);}
+}catch(err){document.getElementById('msg').textContent='Errore: '+err.message; alert('Errore: '+err.message);}
 }
+
 async function caricaSoci(){
 try{
 const res=await fetch(SUPABASE_URL+'/rest/v1/soci?select=*&order=cognome',{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY}});
-soci=await res.json();
+const soci=await res.json();
+if(!Array.isArray(soci))throw new Error(JSON.stringify(soci));
 const q=(document.getElementById('cerca').value||'').toLowerCase();
-const f=soci.filter(s=>(s.nome+' '+s.cognome+' '+s.telefono).toLowerCase().includes(q));
-document.getElementById('lista').innerHTML=f.map(s=>`<div class="card"><b>${s.nome} ${s.cognome}</b><br>${s.telefono||''} - ${s.email||''}<br>${s.tipo||''} - Pagato: ${s.paga||''}<br><button onclick="elimina(${s.id})">Elimina</button></div>`).join('')||'Nessun socio';
+const f=soci.filter(s=>((s.nome||'')+' '+(s.cognome||'')+' '+(s.codice_fiscale||'')+' '+(s.tessera_fenalc||'')).toLowerCase().includes(q));
+document.getElementById('lista').innerHTML=f.map(s=>`<div class="card"><b>${s.nome} ${s.cognome}</b><br>CF: ${s.codice_fiscale||''}<br>Tessera FENALC: ${s.tessera_fenalc||''}<br>${s.foto_fronte?`<img src="${s.foto_fronte}">`:''}${s.foto_retro?`<img src="${s.foto_retro}">`:''}<button onclick="elimina(${s.id})">Elimina</button></div>`).join('')||'Nessun socio';
 }catch(e){document.getElementById('lista').textContent='Errore caricamento: '+e.message;}
 }
+
 async function elimina(id){
 if(!confirm('Eliminare questo socio?'))return;
 await fetch(SUPABASE_URL+'/rest/v1/soci?id=eq.'+id,{method:'DELETE',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY}});
