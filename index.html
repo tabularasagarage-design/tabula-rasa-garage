@@ -2,174 +2,111 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tabula Rasa Garage - Gestione Soci</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tabula Rasa Garage - Soci</title>
 <style>
-body{font-family:Arial,sans-serif;background:#111;color:#fff;margin:0;padding:20px}
+body{font-family:Arial;background:#111;color:#fff;margin:0;padding:15px}
 h1{color:#f5c518}
-button{background:#f5c518;border:0;padding:10px 16px;border-radius:8px;font-weight:bold;cursor:pointer;margin:4px}
-input,select{width:100%;padding:10px;margin:6px 0 14px;border-radius:8px;border:1px solid #444;background:#222;color:#fff;box-sizing:border-box}
-label{font-weight:bold}
-.card{background:#1c1c1c;padding:20px;border-radius:12px;margin-bottom:20px}
-table{width:100%;border-collapse:collapse;background:#fff;color:#000;font-size:14px}
-th,td{border:1px solid #ccc;padding:8px;text-align:left;vertical-align:middle}
-th{background:#f5c518}
-.tab{background:#333;color:#fff}
+.tab{padding:10px 15px;background:#333;color:#fff;border:0;border-radius:8px;margin-right:5px;cursor:pointer}
 .tab.active{background:#f5c518;color:#000}
+input,select,textarea{width:100%;padding:10px;margin:5px 0;border-radius:8px;border:0;box-sizing:border-box}
+button{padding:12px;background:#f5c518;border:0;border-radius:8px;font-weight:bold;cursor:pointer;width:100%}
+.card{background:#222;padding:12px;border-radius:10px;margin:10px 0}
 .hidden{display:none}
+img{max-width:100%;border-radius:8px}
 </style>
 </head>
 <body>
-  <script>
-if(sessionStorage.getItem('authGestione')!=='ok'){
-  let p=prompt('🔒 Password Gestione Soci');
-  if(p==='Tabula.2020'){
-    sessionStorage.setItem('authGestione','ok');
-  }else{
-    document.body.innerHTML='<h2 style="font-family:Arial;text-align:center;margin-top:50px">❌ Password errata</h2>';
-    throw new Error('Accesso negato');
-  }
-}
-</script>
-<h1>🏍️ Tabula Rasa Garage</h1>
-<p>Gestione Soci</p>
+<h1>TABULA RASA GARAGE</h1>
+<button class="tab active" onclick="mostraTab('manuale',this)">Inserimento manuale</button>
+<button class="tab" onclick="mostraTab('elenco',this)">Elenco soci</button>
 
-<button class="tab active" onclick="mostraTab('manuale',this)">✍️ Manuale</button>
-<button class="tab" onclick="mostraTab('elenco',this);caricaSoci()">👥 Elenco Soci</button>
-
-<div id="manuale" class="card">
-<h2 id="titoloForm">Nuovo Socio</h2>
-<input type="hidden" id="idSocio">
-<label>Numero Socio</label><input id="numero_socio">
-<label>Nome *</label><input id="nome">
-<label>Cognome</label><input id="cognome">
-<label>Telefono</label><input id="telefono">
-<label>Email</label><input id="email" type="email">
-<label>Codice Fiscale</label><input id="codice_fiscale">
-<label>Tessera FENALC</label><input id="tessera_fenalc">
-
-
-<div id="elenco" class="card hidden">
-<h2>Elenco Soci</h2>
-<input id="cerca" placeholder="Cerca nome, cognome, tessera..." oninput="mostraElenco()">
-<button onclick="caricaSoci()">🔄 Aggiorna elenco</button>
-<button onclick="esportaCSV()">⬇️ Esporta CSV</button>
-<div style="overflow:auto;margin-top:15px">
-<table>
-<thead><tr><th>N°</th><th>Nome</th><th>Cognome</th><th>Telefono</th><th>Email</th><th>Codice Fiscale</th><th>FENALC</th><th>Tessera</th><th>Foto</th><th>Azioni</th></tr></thead>
-<tbody id="tbodySoci"></tbody>
-</table>
+<div id="manuale">
+<h2>Nuovo socio</h2>
+<input id="nome" placeholder="Nome *">
+<input id="cognome" placeholder="Cognome *">
+<label>Data di nascita</label>
+<input id="nascita" type="date">
+<input id="indirizzo" placeholder="Indirizzo">
+<input id="telefono" placeholder="Telefono">
+<input id="email" placeholder="Email">
+<select id="tipo">
+<option value="socio">Socio - 10€</option>
+<option value="socio sostenitore">Socio sostenitore - 20€</option>
+<option value="socio junior">Socio junior - 5€</option>
+</select>
+<select id="paga"><option value="si">Pagato</option><option value="no">Non pagato</option></select>
+<textarea id="note" placeholder="Note"></textarea>
+<label>Foto tessera / documento</label>
+<input type="file" accept="image/*" onchange="caricaFoto(event)">
+<img id="anteprimaFoto" class="hidden">
+<button onclick="salva()">SALVA SOCIO</button>
+<p id="msg"></p>
 </div>
+
+<div id="elenco" class="hidden">
+<input id="cerca" placeholder="Cerca socio..." oninput="caricaSoci()">
+<div id="lista"></div>
 </div>
 
 <script>
-const SUPABASE_URL='https://bezdujwjlebelthfmqkx.supabase.co';
-const SUPABASE_ANON_KEY='sb_publishable_gyzrc0TA4hCKU-il8WY-bw_lgMgtKgJ';
+const SUPABASE_URL='INCOLLA QUI LA TUA RIGA 66, QUELLA CON supabase.co';
+const SUPABASE_ANON_KEY='INCOLLA QUI LA TUA RIGA 67, QUELLA CHE INIZIA CON sb_publishable';
 let soci=[], fotoTesseraData='';
 
 function mostraTab(id,btn){
 ['manuale','elenco'].forEach(x=>document.getElementById(x).classList.add('hidden'));
-  document.getElementById(id).classList.remove('hidden');
-  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
-  if(btn)btn.classList.add('active');
+document.getElementById(id).classList.remove('hidden');
+document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+if(btn)btn.classList.add('active');
+if(id==='elenco')caricaSoci();
 }
 function caricaFoto(e){
-  const f=e.target.files[0]; if(!f)return;
-  const r=new FileReader();
-  r.onload=()=>{fotoTesseraData=r.result;const i=document.getElementById('anteprimaFoto');i.src=r.result;i.style.display='block';};
-  r.readAsDataURL(f);
-}
-function caricaTessera(e){
-  const f=e.target.files[0]; if(!f)return;
-  const r=new FileReader();
-  r.onload=()=>{const i=document.getElementById('anteprimaTessera');i.src=r.result;i.style.display='block';};
-  r.readAsDataURL(f);
-}
-
-function apriFotoTessera(src){
-  let d=document.createElement('div');
-  d.style='position:fixed;inset:0;background:rgba(0,0,0,0.92);display:flex;align-items:center;justify-content:center;z-index:9999;cursor:pointer';
-  d.innerHTML='<img src="'+src+'" style="max-width:95%;max-height:95%;border-radius:10px">';
-  d.onclick=()=>d.remove();
-  document.body.appendChild(d);
-}
-async function caricaSoci(){
-  const res=await fetch(SUPABASE_URL+'/rest/v1/soci?select=*&order=numero_socio.asc',{
-    headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY}
-  });
-  soci=await res.json();
-  if(!Array.isArray(soci)){alert('Errore caricamento soci');console.log(soci);soci=[];}
-  mostraElenco();
-}
-function mostraElenco(){
-  const q=(document.getElementById('cerca').value||'').toLowerCase();
-  const filtrati=soci.filter(s=>JSON.stringify(s).toLowerCase().includes(q));
-document.getElementById('tbodySoci').innerHTML=filtrati.map(s=>`<tr>
-<td>${s.numero_socio||''}</td><td>${s.nome||''}</td>
-<td>${s.cognome||''}</td><td>${s.telefono||''}</td>
-<td>${s.email||''}</td><td>${s.codice_fiscale||''}</td>
-<td>${s.tessera_fenalc||''}</td><td>${s.tessera||''}</td>
-<td>${s.foto_tessera?'<img src="'+s.foto_tessera+'" style="width:50px;height:50px;object-fit:cover;border-radius:6px;cursor:pointer" onclick="apriFotoTessera(this.src)">':'-'}</td>
-<td><button onclick="modifica('${s.id}')">Modifica</button>
-<button onclick="elimina('${s.id}')">Elimina</button></td></tr>`).join('');
-}
-function modifica(id){
-  const s=soci.find(x=>String(x.id)===String(id)); if(!s)return;
-  mostraTab('manuale',document.querySelectorAll('.tab')[0]);
-  document.getElementById('titoloForm').textContent='Modifica Socio';
-  ['numero_socio','nome','cognome','data_nascita','luogo_nascita','telefono','email','codice_fiscale','tessera_fenalc'].forEach(k=>{
-    document.getElementById(k).value=s[k]||'';
-  });
-  document.getElementById('idSocio').value=s.id;
-  fotoTesseraData=s.foto_tessera||'';
-  const i=document.getElementById('anteprimaFoto');
-  if(fotoTesseraData){i.src=fotoTesseraData;i.style.display='block';}else{i.style.display='none';}
-}
-async function elimina(id){
-  if(!confirm('Eliminare questo socio?'))return;
-  await fetch(SUPABASE_URL+'/rest/v1/soci?id=eq.'+id,{
-    method:'DELETE',
-    headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY}
-  });
-  caricaSoci();
-}
-function pulisci(){
-  document.getElementById('idSocio').value='';
-  document.getElementById('titoloForm').textContent='Nuovo Socio';
-  ['numero_socio','nome','cognome','data_nascita','luogo_nascita','telefono','email','codice_fiscale','tessera_fenalc'].forEach(k=>document.getElementById(k).value='');
-  fotoTesseraData='';
-  document.getElementById('anteprimaFoto').style.display='none';
+const f=e.target.files[0]; if(!f)return;
+const SUPABASE_URL='https://bezdujwjlebelthfmqkx.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_gyzrc0TA4hCKU-il8WY-bw_lgMgtKgJ';
+r.readAsDataURL(f);
 }
 async function salva(){
-  const dati={
-    numero_socio:document.getElementById('numero_socio').value||null,
-    nome:document.getElementById('nome').value,
-    cognome:document.getElementById('cognome').value,
-    data_nascita:document.getElementById('data_nascita').value||null,
-    luogo_nascita:document.getElementById('luogo_nascita').value,
-    telefono:document.getElementById('telefono').value,
-    email:document.getElementById('email').value,
-    codice_fiscale:document.getElementById('codice_fiscale').value,
-    tessera_fenalc:document.getElementById('tessera_fenalc').value,
-    foto_tessera:fotoTesseraData||null
-  };
-  if(!dati.nome||!dati.cognome){alert('Nome e cognome obbligatori');return;}
-  const id=document.getElementById('idSocio').value;
-  const url=id?SUPABASE_URL+'/rest/v1/soci?id=eq.'+id:SUPABASE_URL+'/rest/v1/soci';
-  const res=await fetch(url,{
-    method:id?'PATCH':'POST',
-    headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY,'Content-Type':'application/json',Prefer:'return=representation'},
-    body:JSON.stringify(dati)
-  });
-  if(res.ok){document.getElementById('msg').textContent='✅ Salvato';pulisci();caricaSoci();}
-  else{document.getElementById('msg').textContent='❌ Errore salvataggio';console.log(await res.text());}
+const nome=document.getElementById('nome').value.trim();
+const cognome=document.getElementById('cognome').value.trim();
+if(!nome||!cognome){document.getElementById('msg').textContent='Inserisci nome e cognome'; return;}
+document.getElementById('msg').textContent='Invio in corso...';
+const dati={nome,cognome,
+nascita:document.getElementById('nascita').value||null,
+indirizzo:document.getElementById('indirizzo').value,
+telefono:document.getElementById('telefono').value,
+email:document.getElementById('email').value,
+tipo:document.getElementById('tipo').value,
+paga:document.getElementById('paga').value,
+note:document.getElementById('note').value,
+foto_tessera:fotoTesseraData||null,
+data_iscrizione:new Date().toISOString().slice(0,10),
+stato_pagamento:document.getElementById('paga').value};
+try{
+const res=await fetch(SUPABASE_URL+'/rest/v1/soci',{method:'POST',
+headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY,'Content-Type':'application/json',Prefer:'return=representation'},
+body:JSON.stringify(dati)});
+if(!res.ok)throw new Error(await res.text());
+document.getElementById('msg').textContent='Socio salvato!';
+['nome','cognome','nascita','indirizzo','telefono','email','note'].forEach(id=>document.getElementById(id).value='');
+fotoTesseraData=''; document.getElementById('anteprimaFoto').classList.add('hidden');
+caricaSoci();
+}catch(err){document.getElementById('msg').textContent='Errore: '+err.message; alert('Errore salvataggio: '+err.message);}
 }
-function esportaCSV(){
-  let csv='Numero;Nome;Cognome;Telefono;Email;FENALC\n';
-  soci.forEach(s=>{csv+=`${s.numero_socio||''};${s.nome||''};${s.cognome||''};${s.telefono||''};${s.email||''};${s.tessera_fenalc||''}\n`;});
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
-  a.download='soci.csv';a.click();
+async function caricaSoci(){
+try{
+const res=await fetch(SUPABASE_URL+'/rest/v1/soci?select=*&order=cognome',{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY}});
+soci=await res.json();
+const q=(document.getElementById('cerca').value||'').toLowerCase();
+const f=soci.filter(s=>(s.nome+' '+s.cognome+' '+s.telefono).toLowerCase().includes(q));
+document.getElementById('lista').innerHTML=f.map(s=>`<div class="card"><b>${s.nome} ${s.cognome}</b><br>${s.telefono||''} - ${s.email||''}<br>${s.tipo||''} - Pagato: ${s.paga||''}<br><button onclick="elimina(${s.id})">Elimina</button></div>`).join('')||'Nessun socio';
+}catch(e){document.getElementById('lista').textContent='Errore caricamento: '+e.message;}
+}
+async function elimina(id){
+if(!confirm('Eliminare questo socio?'))return;
+await fetch(SUPABASE_URL+'/rest/v1/soci?id=eq.'+id,{method:'DELETE',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY}});
+caricaSoci();
 }
 caricaSoci();
 </script>
