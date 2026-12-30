@@ -7,6 +7,9 @@
 <style>
 body{font-family:Arial;background:#111;color:#fff;margin:0;padding:15px}
 h1{color:#f5c518}
+.contatore{background:#f5c518;color:#000;padding:15px;border-radius:10px;text-align:center;margin:10px 0}
+.contatore .numero{font-size:48px;font-weight:bold;line-height:1}
+.contatore .testo{font-size:16px;font-weight:bold}
 input{width:100%;padding:12px;margin:6px 0 15px;border-radius:8px;border:0;box-sizing:border-box}
 button{padding:12px;background:#f5c518;border:0;border-radius:8px;font-weight:bold;cursor:pointer;margin:3px}
 .scarica{width:100%;padding:14px}
@@ -36,6 +39,10 @@ td img{width:90px;border-radius:6px;display:block}
 <div id="gestione" class="hidden">
 <h1>TABULA RASA GARAGE</h1>
 <h2>Elenco soci FENALC</h2>
+<div class="contatore">
+<div class="numero" id="totaleSoci">0</div>
+<div class="testo">SOCI ISCRITTI</div>
+</div>
 <input id="cerca" placeholder="Cerca nome, cognome, cellulare, CF, tessera..." oninput="mostraSoci()">
 <button class="scarica" onclick="scaricaCSV()">SCARICA EXCEL / CSV</button>
 <div class="tabella"><div id="lista">Caricamento...</div></div>
@@ -71,6 +78,7 @@ mostraSoci();
 }
 
 function mostraSoci(){
+document.getElementById('totaleSoci').textContent=soci.length;
 const q=(document.getElementById('cerca').value||'').toLowerCase();
 const f=soci.filter(s=>((s.nome||'')+' '+(s.cognome||'')+' '+(s.telefono||'')+' '+(s.codice_fiscale||'')+' '+(s.tessera_fenalc||'')).toLowerCase().includes(q));
 let html='<table><tr><th>Nome</th><th>Cognome</th><th>Cellulare</th><th>Codice Fiscale</th><th>Tessera FENALC</th><th>Data</th><th>Privacy</th><th>Regolamento</th><th>Fronte</th><th>Retro</th><th>Azioni</th></tr>';
