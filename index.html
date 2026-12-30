@@ -68,7 +68,7 @@ const SUPABASE_ANON_KEY='sb_publishable_gyzrc0TA4hCKU-il8WY-bw_lgMgtKgJ';
 let soci=[], fotoTesseraData='';
 
 function mostraTab(id,btn){
-  ['manuale','scansione','elenco'].forEach(x=>document.getElementById(x).classList.add('hidden'));
+['manuale','elenco'].forEach(x=>document.getElementById(x).classList.add('hidden'));
   document.getElementById(id).classList.remove('hidden');
   document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
   if(btn)btn.classList.add('active');
@@ -85,7 +85,7 @@ function caricaTessera(e){
   r.onload=()=>{const i=document.getElementById('anteprimaTessera');i.src=r.result;i.style.display='block';};
   r.readAsDataURL(f);
 }
-function scansiona(){document.getElementById('msgScan').textContent='Scansione da completare: inserisci i dati manualmente nella scheda Manuale.';}
+
 function apriFotoTessera(src){
   let d=document.createElement('div');
   d.style='position:fixed;inset:0;background:rgba(0,0,0,0.92);display:flex;align-items:center;justify-content:center;z-index:9999;cursor:pointer';
