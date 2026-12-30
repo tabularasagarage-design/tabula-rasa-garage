@@ -24,6 +24,9 @@ img{max-width:100%;border-radius:8px;margin:5px 0 15px}
 <label>Cognome *</label>
 <input id="cognome" placeholder="Cognome">
 
+<label>Cellulare *</label>
+<input id="telefono" type="tel" placeholder="Cellulare">
+
 <label>Codice Fiscale *</label>
 <input id="codice_fiscale" placeholder="Codice Fiscale" style="text-transform:uppercase">
 
@@ -43,7 +46,7 @@ img{max-width:100%;border-radius:8px;margin:5px 0 15px}
 
 <hr>
 <h2>Elenco soci</h2>
-<input id="cerca" placeholder="Cerca nome, cognome, CF, tessera..." oninput="caricaSoci()">
+<input id="cerca" placeholder="Cerca nome, cognome, cellulare, CF, tessera..." oninput="caricaSoci()">
 <div id="lista"></div>
 
 <script>
@@ -64,17 +67,18 @@ r.readAsDataURL(f);
 async function salva(){
 const nome=document.getElementById('nome').value.trim();
 const cognome=document.getElementById('cognome').value.trim();
+const telefono=document.getElementById('telefono').value.trim();
 const codice_fiscale=document.getElementById('codice_fiscale').value.trim().toUpperCase();
 const tessera_fenalc=document.getElementById('tessera_fenalc').value.trim();
-if(!nome||!cognome||!codice_fiscale||!tessera_fenalc){document.getElementById('msg').textContent='Compila nome, cognome, codice fiscale e tessera FENALC'; return;}
+if(!nome||!cognome||!telefono||!codice_fiscale||!tessera_fenalc){document.getElementById('msg').textContent='Compila tutti i campi: nome, cognome, cellulare, codice fiscale e tessera FENALC'; return;}
 if(!foto_fronte||!foto_retro){document.getElementById('msg').textContent='Carica fronte E retro della tessera FENALC'; return;}
 document.getElementById('msg').textContent='Invio in corso...';
-const dati={nome,cognome,codice_fiscale,tessera_fenalc,foto_fronte,foto_retro,data_iscrizione:new Date().toISOString().slice(0,10)};
+const dati={nome,cognome,telefono,codice_fiscale,tessera_fenalc,foto_fronte,foto_retro,data_iscrizione:new Date().toISOString().slice(0,10)};
 try{
 const res=await fetch(SUPABASE_URL+'/rest/v1/soci',{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify(dati)});
 if(!res.ok)throw new Error(await res.text());
 document.getElementById('msg').textContent='Salvato!';
-['nome','cognome','codice_fiscale','tessera_fenalc'].forEach(id=>document.getElementById(id).value='');
+['nome','cognome','telefono','codice_fiscale','tessera_fenalc'].forEach(id=>document.getElementById(id).value='');
 foto_fronte=''; foto_retro='';
 document.getElementById('anteprima_fronte').classList.add('hidden');
 document.getElementById('anteprima_retro').classList.add('hidden');
@@ -88,8 +92,8 @@ const res=await fetch(SUPABASE_URL+'/rest/v1/soci?select=*&order=cognome',{heade
 const soci=await res.json();
 if(!Array.isArray(soci))throw new Error(JSON.stringify(soci));
 const q=(document.getElementById('cerca').value||'').toLowerCase();
-const f=soci.filter(s=>((s.nome||'')+' '+(s.cognome||'')+' '+(s.codice_fiscale||'')+' '+(s.tessera_fenalc||'')).toLowerCase().includes(q));
-document.getElementById('lista').innerHTML=f.map(s=>`<div class="card"><b>${s.nome} ${s.cognome}</b><br>CF: ${s.codice_fiscale||''}<br>Tessera FENALC: ${s.tessera_fenalc||''}<br>${s.foto_fronte?`<img src="${s.foto_fronte}">`:''}${s.foto_retro?`<img src="${s.foto_retro}">`:''}<button onclick="elimina(${s.id})">Elimina</button></div>`).join('')||'Nessun socio';
+const f=soci.filter(s=>((s.nome||'')+' '+(s.cognome||'')+' '+(s.telefono||'')+' '+(s.codice_fiscale||'')+' '+(s.tessera_fenalc||'')).toLowerCase().includes(q));
+document.getElementById('lista').innerHTML=f.map(s=>`<div class="card"><b>${s.nome} ${s.cognome}</b><br>Cellulare: ${s.telefono||''}<br>CF: ${s.codice_fiscale||''}<br>Tessera FENALC: ${s.tessera_fenalc||''}<br>${s.foto_fronte?`<img src="${s.foto_fronte}">`:''}${s.foto_retro?`<img src="${s.foto_retro}">`:''}<button onclick="elimina(${s.id})">Elimina</button></div>`).join('')||'Nessun socio';
 }catch(e){document.getElementById('lista').textContent='Errore caricamento: '+e.message;}
 }
 
