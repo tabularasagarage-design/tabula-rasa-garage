@@ -50,8 +50,8 @@ img{max-width:100%;border-radius:8px}
 </div>
 
 <script>
-const SUPABASE_URL='INCOLLA QUI LA TUA RIGA 66, QUELLA CON supabase.co';
-const SUPABASE_ANON_KEY='INCOLLA QUI LA TUA RIGA 67, QUELLA CHE INIZIA CON sb_publishable';
+const SUPABASE_URL='https://bezdujwjlebelthfmqkx.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_gyzrc0TA4hCKU-il8WY-bw_lgMgtKgJ';
 let soci=[], fotoTesseraData='';
 
 function mostraTab(id,btn){
@@ -63,8 +63,8 @@ if(id==='elenco')caricaSoci();
 }
 function caricaFoto(e){
 const f=e.target.files[0]; if(!f)return;
-const SUPABASE_URL='https://bezdujwjlebelthfmqkx.supabase.co';
-const SUPABASE_ANON_KEY='sb_publishable_gyzrc0TA4hCKU-il8WY-bw_lgMgtKgJ';
+const r=new FileReader();
+r.onload=()=>{fotoTesseraData=r.result; const a=document.getElementById('anteprimaFoto'); a.src=fotoTesseraData; a.classList.remove('hidden');};
 r.readAsDataURL(f);
 }
 async function salva(){
