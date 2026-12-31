@@ -96,36 +96,37 @@ const input=document.getElementById('fileFoto');
 input.value='';
 input.click();
 }
-document.getElementById('fileFoto').addEventListener('change',async function(){
+document.getElementById('fileFoto').addEventListener('change',function(){
 const file=this.files[0];
 if(!file||!fotoDaCambiare)return;
-const s=soci.find(x=>x.id===fotoDaCambiare.id);
-const urlVecchia=s?((fotoDaCambiare.campo==='foto_fronte'?s.foto_fronte:s.foto_retro)||s.foto_fronte||s.foto_retro||''):'' ;
-let bucketTrovato='';
-const m=urlVecchia.match(/\/object\/public\/([^\/]+)\//);
-if(m)bucketTrovato=m[1];
-const buckets=bucketTrovato?[bucketTrovato,'documenti','foto','immagini','uploads','soci','files','media','public','tessere']:['documenti','foto','immagini','uploads','soci','files','media','public','tessere'];
-const est=file.name.split('.').pop();
-const percorso=Date.now()+'_'+fotoDaCambiare.id+'_'+fotoDaCambiare.campo+'.'+est;
-let nuovaUrl=''; let ultimoErrore='';
-alert('Caricamento foto in corso...');
-for(const bucket of buckets){
+const reader=new FileReader();
+reader.onload=function(e){
+const img=new Image();
+img.onload=function(){
+const max=1000;
+let w=img.width, h=img.height;
+if(w>max){h=h*max/w; w=max;}
+if(h>max){w=w*max/h; h=max;}
+const canvas=document.createElement('canvas');
+canvas.width=w; canvas.height=h;
+canvas.getContext('2d').drawImage(img,0,0,w,h);
+const dataUrl=canvas.toDataURL('image/jpeg',0.8);
+salvaFoto(dataUrl);
+};
+img.src=e.target.result;
+};
+reader.readAsDataURL(file);
+});
+async function salvaFoto(dataUrl){
 try{
-const up=await fetch(SUPABASE_URL+'/storage/v1/object/'+bucket+'/'+percorso,{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY,'Content-Type':file.type,'x-upsert':'true'},body:file});
-if(!up.ok){ultimoErrore=await up.text(); continue;}
-nuovaUrl=SUPABASE_URL+'/storage/v1/object/public/'+bucket+'/'+percorso;
-break;
-}catch(e){ultimoErrore=e.message;}
-}
-if(!nuovaUrl){alert('Errore cambio foto: '+ultimoErrore); return;}
-try{
-const dati={}; dati[fotoDaCambiare.campo]=nuovaUrl;
+alert('Salvataggio foto in corso...');
+const dati={}; dati[fotoDaCambiare.campo]=dataUrl;
 const res=await fetch(SUPABASE_URL+'/rest/v1/soci?id=eq.'+fotoDaCambiare.id,{method:'PATCH',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify(dati)});
 if(!res.ok)throw new Error(await res.text());
 alert('Foto cambiata!');
 caricaSoci();
 }catch(e){alert('Errore cambio foto: '+e.message);}
-});
+}
 async function modifica(id){
 const s=soci.find(x=>x.id===id); if(!s)return;
 const nome=prompt('Nome',s.nome||''); if(nome===null)return;
