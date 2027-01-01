@@ -10,6 +10,7 @@ h1{color:#f5c518;text-align:center}
 h2{text-align:center}
 label{display:block;margin-top:15px;font-weight:bold}
 input[type=text],input[type=tel],input[type=date]{width:100%;padding:12px;margin-top:6px;border-radius:8px;border:0;box-sizing:border-box;font-size:16px}
+input:disabled{background:#ddd;color:#000;opacity:1}
 .check{display:flex;gap:10px;align-items:flex-start;background:#222;padding:12px;border-radius:8px;margin-top:15px}
 .check input{width:22px;height:22px;margin-top:2px}
 .check label{margin:0;font-weight:normal}
@@ -30,8 +31,8 @@ button{width:100%;padding:16px;background:#f5c518;border:0;border-radius:8px;fon
 <input id="codice_fiscale" type="text" placeholder="Codice Fiscale" style="text-transform:uppercase">
 <label>Tessera FENALC *</label>
 <input id="tessera_fenalc" type="text" placeholder="Numero tessera FENALC">
-<label>Data iscrizione *</label>
-<input id="data_iscrizione" type="date">
+<label>Data iscrizione</label>
+<input id="data_iscrizione" type="date" disabled>
 <div class="check">
 <input id="consenso_privacy" type="checkbox">
 <label for="consenso_privacy">Acconsento al trattamento dei dati personali (Privacy) *</label>
@@ -45,18 +46,22 @@ button{width:100%;padding:16px;background:#f5c518;border:0;border-radius:8px;fon
 <script>
 const SUPABASE_URL='https://bezdujwjlebelthfmqkx.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_gyzrc0TA4hCKU-il8WY-bw_lgMgtKgJ';
-document.getElementById('data_iscrizione').value=new Date().toISOString().split('T')[0];
+function dataOggi(){
+const oggi=new Date();
+return oggi.getFullYear()+'-'+String(oggi.getMonth()+1).padStart(2,'0')+'-'+String(oggi.getDate()).padStart(2,'0');
+}
+document.getElementById('data_iscrizione').value=dataOggi();
 async function iscrivi(){
 const nome=document.getElementById('nome').value.trim();
 const cognome=document.getElementById('cognome').value.trim();
 const telefono=document.getElementById('telefono').value.trim();
 const codice_fiscale=document.getElementById('codice_fiscale').value.trim().toUpperCase();
 const tessera_fenalc=document.getElementById('tessera_fenalc').value.trim();
-const data_iscrizione=document.getElementById('data_iscrizione').value;
+const data_iscrizione=dataOggi();
 const consenso_privacy=document.getElementById('consenso_privacy').checked;
 const consenso_regolamento=document.getElementById('consenso_regolamento').checked;
 const msg=document.getElementById('msg');
-if(!nome||!cognome||!telefono||!codice_fiscale||!tessera_fenalc||!data_iscrizione){msg.textContent='Compila tutti i campi obbligatori'; return;}
+if(!nome||!cognome||!telefono||!codice_fiscale||!tessera_fenalc){msg.textContent='Compila tutti i campi obbligatori'; return;}
 if(!consenso_privacy||!consenso_regolamento){msg.textContent='Devi accettare Privacy e Regolamento'; return;}
 msg.textContent='Iscrizione in corso...';
 try{
@@ -71,7 +76,7 @@ document.getElementById('codice_fiscale').value='';
 document.getElementById('tessera_fenalc').value='';
 document.getElementById('consenso_privacy').checked=false;
 document.getElementById('consenso_regolamento').checked=false;
-document.getElementById('data_iscrizione').value=new Date().toISOString().split('T')[0];
+document.getElementById('data_iscrizione').value=dataOggi();
 }catch(e){msg.textContent='Errore iscrizione: '+e.message;}
 }
 </script>
