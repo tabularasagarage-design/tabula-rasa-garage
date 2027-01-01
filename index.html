@@ -17,10 +17,8 @@ table{width:100%;border-collapse:collapse;background:#fff;color:#000;font-size:1
 th,td{border:1px solid #999;padding:8px;text-align:left;vertical-align:middle}
 th{background:#f5c518}
 tr:nth-child(even){background:#eee}
-td img{width:90px;border-radius:6px;display:block}
 .modifica{background:#2277cc;color:#fff}
 .elimina{background:#c00;color:#fff}
-.foto{background:#555;color:#fff;font-size:12px;padding:8px}
 .tabella{overflow-x:auto}
 .hidden{display:none}
 .si{color:green;font-weight:bold;font-size:18px;text-align:center}
@@ -43,12 +41,11 @@ td img{width:90px;border-radius:6px;display:block}
 <button class="scarica" onclick="scaricaCSV()">SCARICA EXCEL</button>
 <div class="tabella"><div id="lista">Caricamento...</div></div>
 </div>
-<input type="file" id="fileFoto" accept="image/*" class="hidden">
 <script>
 const PASSWORD='Tabula.2020';
 const SUPABASE_URL='https://bezdujwjlebelthfmqkx.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_gyzrc0TA4hCKU-il8WY-bw_lgMgtKgJ';
-let soci=[]; let fotoDaCambiare=null;
+let soci=[];
 function accedi(){
 if(document.getElementById('password').value!==PASSWORD){document.getElementById('msgLogin').textContent='Password sbagliata'; return;}
 sessionStorage.setItem('accesso','si');
@@ -64,7 +61,7 @@ caricaSoci();
 }
 async function caricaSoci(){
 try{
-const res=await fetch(SUPABASE_URL+'/rest/v1/soci?select=*&order=cognome',{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY}});
+const res=await fetch(SUPABASE_URL+'/rest/v1/soci?select=id,nome,cognome,telefono,codice_fiscale,tessera_fenalc,data_iscrizione,consenso_privacy,consenso_regolamento&order=cognome',{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY}});
 soci=await res.json();
 if(!Array.isArray(soci))throw new Error(JSON.stringify(soci));
 mostraSoci();
@@ -74,37 +71,11 @@ function mostraSoci(){
 document.getElementById('totaleSoci').textContent=soci.length;
 const q=(document.getElementById('cerca').value||'').toLowerCase();
 const f=soci.filter(s=>((s.nome||'')+' '+(s.cognome||'')+' '+(s.telefono||'')+' '+(s.codice_fiscale||'')+' '+(s.tessera_fenalc||'')).toLowerCase().includes(q));
-let html='<table><tr><th>Nome</th><th>Cognome</th><th>Cellulare</th><th>Codice Fiscale</th><th>Tessera FENALC</th><th>Data</th><th>Privacy</th><th>Regolamento</th><th>Fronte</th><th>Retro</th><th>Azioni</th></tr>';
-html+=f.map(s=>`<tr><td>${s.nome||''}</td><td>${s.cognome||''}</td><td>${s.telefono||''}</td><td>${s.codice_fiscale||''}</td><td>${s.tessera_fenalc||''}</td><td>${s.data_iscrizione||''}</td><td class="${s.consenso_privacy?'si':'no'}">${s.consenso_privacy?'✓':'✗'}</td><td class="${s.consenso_regolamento?'si':'no'}">${s.consenso_regolamento?'✓':'✗'}</td><td>${s.foto_fronte?`<a href="${s.foto_fronte}" target="_blank"><img src="${s.foto_fronte}"></a>`:'-'}<button class="foto" onclick="scegliFoto(${s.id},'foto_fronte')">Cambia foto</button></td><td>${s.foto_retro?`<a href="${s.foto_retro}" target="_blank"><img src="${s.foto_retro}"></a>`:'-'}<button class="foto" onclick="scegliFoto(${s.id},'foto_retro')">Cambia foto</button></td><td><button class="modifica" onclick="modifica(${s.id})">Modifica</button><button class="elimina" onclick="elimina(${s.id})">Elimina</button></td></tr>`).join('');
+let html='<table><tr><th>Nome</th><th>Cognome</th><th>Cellulare</th><th>Codice Fiscale</th><th>Tessera FENALC</th><th>Data</th><th>Privacy</th><th>Regolamento</th><th>Azioni</th></tr>';
+html+=f.map(s=>`<tr><td>${s.nome||''}</td><td>${s.cognome||''}</td><td>${s.telefono||''}</td><td>${s.codice_fiscale||''}</td><td>${s.tessera_fenalc||''}</td><td>${s.data_iscrizione||''}</td><td class="${s.consenso_privacy?'si':'no'}">${s.consenso_privacy?'✓':'✗'}</td><td class="${s.consenso_regolamento?'si':'no'}">${s.consenso_regolamento?'✓':'✗'}</td><td><button class="modifica" onclick="modifica(${s.id})">Modifica</button><button class="elimina" onclick="elimina(${s.id})">Elimina</button></td></tr>`).join('');
 html+='</table>';
 document.getElementById('lista').innerHTML=f.length?html:'Nessun socio';
 }
-function scegliFoto(id,campo){fotoDaCambiare={id:id,campo:campo};const i=document.getElementById('fileFoto');i.value='';i.click();}
-function trovaBucket(){
-for(const s of soci){
-for(const url of [s.foto_fronte,s.foto_retro]){
-if(url){const m=url.match(/\/object\/public\/([^\/]+)\//); if(m)return m[1];}
-}
-}
-return '';
-}
-document.getElementById('fileFoto').addEventListener('change',async function(){
-const file=this.files[0]; if(!file||!fotoDaCambiare)return;
-const bucket=trovaBucket();
-if(!bucket){alert('Non trovo il contenitore foto'); return;}
-const est=file.name.split('.').pop();
-const percorso=Date.now()+'_'+fotoDaCambiare.id+'_'+fotoDaCambiare.campo+'.'+est;
-try{
-alert('Caricamento foto in corso...');
-const up=await fetch(SUPABASE_URL+'/storage/v1/object/'+bucket+'/'+percorso,{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY,'Content-Type':file.type,'x-upsert':'true'},body:file});
-if(!up.ok)throw new Error(await up.text());
-const nuovaUrl=SUPABASE_URL+'/storage/v1/object/public/'+bucket+'/'+percorso;
-const dati={}; dati[fotoDaCambiare.campo]=nuovaUrl;
-const res=await fetch(SUPABASE_URL+'/rest/v1/soci?id=eq.'+fotoDaCambiare.id,{method:'PATCH',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify(dati)});
-if(!res.ok)throw new Error(await res.text());
-alert('Foto cambiata!'); caricaSoci();
-}catch(e){alert('Errore cambio foto: '+e.message);}
-});
 async function modifica(id){
 const s=soci.find(x=>x.id===id); if(!s)return;
 const nome=prompt('Nome',s.nome||''); if(nome===null)return;
