@@ -23,6 +23,7 @@ tr:nth-child(even){background:#eee}
 .hidden{display:none}
 .si{color:green;font-weight:bold;font-size:18px;text-align:center}
 .no{color:red;font-weight:bold;text-align:center}
+.centro{text-align:center;font-weight:bold;font-size:16px}
 </style>
 </head>
 <body>
@@ -42,7 +43,7 @@ tr:nth-child(even){background:#eee}
 <div class="tabella"><div id="lista">Caricamento...</div></div>
 </div>
 <script>
-const PASSWORD='Tabula.2020';
+onst PASSWORD='Tabula.2020';
 const SUPABASE_URL='https://bezdujwjlebelthfmqkx.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_gyzrc0TA4hCKU-il8WY-bw_lgMgtKgJ';
 let soci=[];
@@ -72,8 +73,8 @@ function mostraSoci(){
 document.getElementById('totaleSoci').textContent=soci.length;
 const q=(document.getElementById('cerca').value||'').toLowerCase();
 const f=soci.filter(s=>((s.nome||'')+' '+(s.cognome||'')+' '+(s.telefono||'')+' '+(s.codice_fiscale||'')+' '+(s.tessera_fenalc||'')).toLowerCase().includes(q));
-let html='<table><tr><th>Tessera FENALC</th><th>Nome</th><th>Cognome</th><th>Cellulare</th><th>Codice Fiscale</th><th>Data</th><th>Privacy</th><th>Regolamento</th><th>Azioni</th></tr>';
-html+=f.map(s=>`<tr><td>${s.tessera_fenalc||''}</td><td>${s.nome||''}</td><td>${s.cognome||''}</td><td>${s.telefono||''}</td><td>${s.codice_fiscale||''}</td><td>${s.data_iscrizione||''}</td><td class="${s.consenso_privacy?'si':'no'}">${s.consenso_privacy?'✓':'✗'}</td><td class="${s.consenso_regolamento?'si':'no'}">${s.consenso_regolamento?'✓':'✗'}</td><td><button class="modifica" onclick="modifica(${s.id})">Modifica</button><button class="elimina" onclick="elimina(${s.id})">Elimina</button></td></tr>`).join('');
+let html='<table><tr><th class="centro">Tessera FENALC</th><th>Nome</th><th>Cognome</th><th>Cellulare</th><th>Codice Fiscale</th><th>Data</th><th>Privacy</th><th>Regolamento</th><th>Azioni</th></tr>';
+html+=f.map(s=>`<tr><td class="centro">${s.tessera_fenalc||''}</td><td>${s.nome||''}</td><td>${s.cognome||''}</td><td>${s.telefono||''}</td><td>${s.codice_fiscale||''}</td><td>${s.data_iscrizione||''}</td><td class="${s.consenso_privacy?'si':'no'}">${s.consenso_privacy?'✓':'✗'}</td><td class="${s.consenso_regolamento?'si':'no'}">${s.consenso_regolamento?'✓':'✗'}</td><td><button class="modifica" onclick="modifica(${s.id})">Modifica</button><button class="elimina" onclick="elimina(${s.id})">Elimina</button></td></tr>`).join('');
 html+='</table>';
 document.getElementById('lista').innerHTML=f.length?html:'Nessun socio';
 }
