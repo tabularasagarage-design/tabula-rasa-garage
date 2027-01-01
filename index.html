@@ -61,9 +61,10 @@ caricaSoci();
 }
 async function caricaSoci(){
 try{
-const res=await fetch(SUPABASE_URL+'/rest/v1/soci?select=id,nome,cognome,telefono,codice_fiscale,tessera_fenalc,data_iscrizione,consenso_privacy,consenso_regolamento&order=cognome',{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY}});
+const res=await fetch(SUPABASE_URL+'/rest/v1/soci?select=id,nome,cognome,telefono,codice_fiscale,tessera_fenalc,data_iscrizione,consenso_privacy,consenso_regolamento',{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY}});
 soci=await res.json();
 if(!Array.isArray(soci))throw new Error(JSON.stringify(soci));
+soci.sort((a,b)=>(parseInt(a.tessera_fenalc)||999999)-(parseInt(b.tessera_fenalc)||999999));
 mostraSoci();
 }catch(e){document.getElementById('lista').textContent='Errore caricamento: '+e.message;}
 }
@@ -71,8 +72,8 @@ function mostraSoci(){
 document.getElementById('totaleSoci').textContent=soci.length;
 const q=(document.getElementById('cerca').value||'').toLowerCase();
 const f=soci.filter(s=>((s.nome||'')+' '+(s.cognome||'')+' '+(s.telefono||'')+' '+(s.codice_fiscale||'')+' '+(s.tessera_fenalc||'')).toLowerCase().includes(q));
-let html='<table><tr><th>Nome</th><th>Cognome</th><th>Cellulare</th><th>Codice Fiscale</th><th>Tessera FENALC</th><th>Data</th><th>Privacy</th><th>Regolamento</th><th>Azioni</th></tr>';
-html+=f.map(s=>`<tr><td>${s.nome||''}</td><td>${s.cognome||''}</td><td>${s.telefono||''}</td><td>${s.codice_fiscale||''}</td><td>${s.tessera_fenalc||''}</td><td>${s.data_iscrizione||''}</td><td class="${s.consenso_privacy?'si':'no'}">${s.consenso_privacy?'✓':'✗'}</td><td class="${s.consenso_regolamento?'si':'no'}">${s.consenso_regolamento?'✓':'✗'}</td><td><button class="modifica" onclick="modifica(${s.id})">Modifica</button><button class="elimina" onclick="elimina(${s.id})">Elimina</button></td></tr>`).join('');
+let html='<table><tr><th>Tessera FENALC</th><th>Nome</th><th>Cognome</th><th>Cellulare</th><th>Codice Fiscale</th><th>Data</th><th>Privacy</th><th>Regolamento</th><th>Azioni</th></tr>';
+html+=f.map(s=>`<tr><td>${s.tessera_fenalc||''}</td><td>${s.nome||''}</td><td>${s.cognome||''}</td><td>${s.telefono||''}</td><td>${s.codice_fiscale||''}</td><td>${s.data_iscrizione||''}</td><td class="${s.consenso_privacy?'si':'no'}">${s.consenso_privacy?'✓':'✗'}</td><td class="${s.consenso_regolamento?'si':'no'}">${s.consenso_regolamento?'✓':'✗'}</td><td><button class="modifica" onclick="modifica(${s.id})">Modifica</button><button class="elimina" onclick="elimina(${s.id})">Elimina</button></td></tr>`).join('');
 html+='</table>';
 document.getElementById('lista').innerHTML=f.length?html:'Nessun socio';
 }
@@ -104,8 +105,8 @@ caricaSoci();
 }catch(e){alert('Errore elimina: '+e.message);}
 }
 function scaricaCSV(){
-let html='<html><head><meta charset="utf-8"></head><body><table><tr><th>Nome</th><th>Cognome</th><th>Cellulare</th><th>Codice Fiscale</th><th>Tessera FENALC</th><th>Data iscrizione</th><th>Consenso Privacy</th><th>Regolamento Tabula Rasa Garage</th></tr>';
-soci.forEach(s=>{html+='<tr><td>'+(s.nome||'')+'</td><td>'+(s.cognome||'')+'</td><td>'+(s.telefono||'')+'</td><td>'+(s.codice_fiscale||'')+'</td><td>'+(s.tessera_fenalc||'')+'</td><td>'+(s.data_iscrizione||'')+'</td><td>'+(s.consenso_privacy?'SI':'NO')+'</td><td>'+(s.consenso_regolamento?'SI':'NO')+'</td></tr>';});
+let html='<html><head><meta charset="utf-8"></head><body><table><tr><th>Tessera FENALC</th><th>Nome</th><th>Cognome</th><th>Cellulare</th><th>Codice Fiscale</th><th>Data iscrizione</th><th>Consenso Privacy</th><th>Regolamento Tabula Rasa Garage</th></tr>';
+soci.forEach(s=>{html+='<tr><td>'+(s.tessera_fenalc||'')+'</td><td>'+(s.nome||'')+'</td><td>'+(s.cognome||'')+'</td><td>'+(s.telefono||'')+'</td><td>'+(s.codice_fiscale||'')+'</td><td>'+(s.data_iscrizione||'')+'</td><td>'+(s.consenso_privacy?'SI':'NO')+'</td><td>'+(s.consenso_regolamento?'SI':'NO')+'</td></tr>';});
 html+='</table></body></html>';
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'application/vnd.ms-excel'}));a.download='soci_tabula_rasa.xls';a.click();
 }
