@@ -3,89 +3,76 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Iscrizione - Tabula Rasa Garage</title>
+<title>Tabula Rasa Garage - Iscrizione Socio</title>
 <style>
 body{font-family:Arial;background:#111;color:#fff;margin:0;padding:15px}
-h1{color:#f5c518}
-input{width:100%;padding:12px;margin:6px 0 15px;border-radius:8px;border:0;box-sizing:border-box}
-button{width:100%;padding:14px;background:#f5c518;border:0;border-radius:8px;font-weight:bold;cursor:pointer}
-img{max-width:100%;border-radius:8px;margin:5px 0 15px}
-.hidden{display:none}
-.consenso{background:#222;padding:12px;border-radius:10px;margin:10px 0;line-height:1.4}
-.consenso input{width:22px;height:22px;vertical-align:middle;margin-right:8px;padding:0}
+h1{color:#f5c518;text-align:center}
+h2{text-align:center}
+label{display:block;margin-top:15px;font-weight:bold}
+input[type=text],input[type=tel],input[type=date]{width:100%;padding:12px;margin-top:6px;border-radius:8px;border:0;box-sizing:border-box;font-size:16px}
+.check{display:flex;gap:10px;align-items:flex-start;background:#222;padding:12px;border-radius:8px;margin-top:15px}
+.check input{width:22px;height:22px;margin-top:2px}
+.check label{margin:0;font-weight:normal}
+button{width:100%;padding:16px;background:#f5c518;border:0;border-radius:8px;font-weight:bold;font-size:18px;cursor:pointer;margin-top:20px}
+#msg{text-align:center;font-weight:bold;margin-top:15px}
 </style>
 </head>
 <body>
 <h1>TABULA RASA GARAGE</h1>
-<h2>Iscrizione socio FENALC</h2>
-
-<label>Nome *</label><input id="nome" placeholder="Nome">
-<label>Cognome *</label><input id="cognome" placeholder="Cognome">
-<label>Cellulare *</label><input id="telefono" type="tel" placeholder="Cellulare">
-<label>Codice Fiscale *</label><input id="codice_fiscale" placeholder="Codice Fiscale" style="text-transform:uppercase">
-<label>Tessera FENALC (numero) *</label><input id="tessera_fenalc" placeholder="Numero tessera FENALC">
-
-<label>Scansione tessera FENALC - FRONTE *</label>
-<input type="file" accept="image/*" onchange="carica(event,'fronte')">
-<img id="anteprima_fronte" class="hidden">
-
-<label>Scansione tessera FENALC - RETRO *</label>
-<input type="file" accept="image/*" onchange="carica(event,'retro')">
-<img id="anteprima_retro" class="hidden">
-
-<div class="consenso">
-<label><input type="checkbox" id="consenso_privacy">
-Dichiaro di aver letto l'informativa privacy e acconsento al trattamento dei miei dati personali da parte dell'Associazione Tabula Rasa Garage per le finalità associative. *</label>
+<h2>Iscrizione Socio FENALC</h2>
+<label>Nome *</label>
+<input id="nome" type="text" placeholder="Nome">
+<label>Cognome *</label>
+<input id="cognome" type="text" placeholder="Cognome">
+<label>Cellulare *</label>
+<input id="telefono" type="tel" placeholder="Cellulare">
+<label>Codice Fiscale *</label>
+<input id="codice_fiscale" type="text" placeholder="Codice Fiscale" style="text-transform:uppercase">
+<label>Tessera FENALC *</label>
+<input id="tessera_fenalc" type="text" placeholder="Numero tessera FENALC">
+<label>Data iscrizione *</label>
+<input id="data_iscrizione" type="date">
+<div class="check">
+<input id="consenso_privacy" type="checkbox">
+<label for="consenso_privacy">Acconsento al trattamento dei dati personali (Privacy) *</label>
 </div>
-
-<div class="consenso">
-<label><input type="checkbox" id="consenso_regolamento">
-Dichiaro di aver letto, compreso e accettato il regolamento dell'Associazione Tabula Rasa Garage. *</label>
+<div class="check">
+<input id="consenso_regolamento" type="checkbox">
+<label for="consenso_regolamento">Accetto il Regolamento Tabula Rasa Garage *</label>
 </div>
-
-<button onclick="salva()">INVIA ISCRIZIONE</button>
+<button onclick="iscrivi()">ISCRIVITI</button>
 <p id="msg"></p>
-
 <script>
 const SUPABASE_URL='https://bezdujwjlebelthfmqkx.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_gyzrc0TA4hCKU-il8WY-bw_lgMgtKgJ';
-let foto_fronte='', foto_retro='';
-
-function carica(e,tipo){
-const f=e.target.files[0]; if(!f)return;
-const r=new FileReader();
-r.onload=()=>{
-if(tipo==='fronte'){foto_fronte=r.result; document.getElementById('anteprima_fronte').src=r.result; document.getElementById('anteprima_fronte').classList.remove('hidden');}
-else{foto_retro=r.result; document.getElementById('anteprima_retro').src=r.result; document.getElementById('anteprima_retro').classList.remove('hidden');}
-};
-r.readAsDataURL(f);
-}
-
-async function salva(){
+document.getElementById('data_iscrizione').value=new Date().toISOString().split('T')[0];
+async function iscrivi(){
 const nome=document.getElementById('nome').value.trim();
 const cognome=document.getElementById('cognome').value.trim();
 const telefono=document.getElementById('telefono').value.trim();
 const codice_fiscale=document.getElementById('codice_fiscale').value.trim().toUpperCase();
 const tessera_fenalc=document.getElementById('tessera_fenalc').value.trim();
+const data_iscrizione=document.getElementById('data_iscrizione').value;
 const consenso_privacy=document.getElementById('consenso_privacy').checked;
 const consenso_regolamento=document.getElementById('consenso_regolamento').checked;
-if(!nome||!cognome||!telefono||!codice_fiscale||!tessera_fenalc){document.getElementById('msg').textContent='Compila tutti i campi obbligatori'; return;}
-if(!foto_fronte||!foto_retro){document.getElementById('msg').textContent='Carica fronte E retro della tessera FENALC'; return;}
-if(!consenso_privacy){document.getElementById('msg').textContent='Devi dare il consenso alla privacy'; return;}
-if(!consenso_regolamento){document.getElementById('msg').textContent='Devi accettare il regolamento Tabula Rasa Garage'; return;}
-document.getElementById('msg').textContent='Invio in corso...';
-const dati={nome,cognome,telefono,codice_fiscale,tessera_fenalc,foto_fronte,foto_retro,consenso_privacy,consenso_regolamento,data_iscrizione:new Date().toISOString().slice(0,10)};
+const msg=document.getElementById('msg');
+if(!nome||!cognome||!telefono||!codice_fiscale||!tessera_fenalc||!data_iscrizione){msg.textContent='Compila tutti i campi obbligatori'; return;}
+if(!consenso_privacy||!consenso_regolamento){msg.textContent='Devi accettare Privacy e Regolamento'; return;}
+msg.textContent='Iscrizione in corso...';
 try{
-const res=await fetch(SUPABASE_URL+'/rest/v1/soci',{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify(dati)});
+const res=await fetch(SUPABASE_URL+'/rest/v1/soci',{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({nome:nome,cognome:cognome,telefono:telefono,codice_fiscale:codice_fiscale,tessera_fenalc:tessera_fenalc,data_iscrizione:data_iscrizione,consenso_privacy:consenso_privacy,consenso_regolamento:consenso_regolamento})});
 if(!res.ok)throw new Error(await res.text());
-document.getElementById('msg').textContent='Iscrizione inviata! Grazie.';
-['nome','cognome','telefono','codice_fiscale','tessera_fenalc'].forEach(id=>document.getElementById(id).value='');
+msg.textContent='Iscrizione completata! Grazie.';
+alert('Iscrizione completata!');
+document.getElementById('nome').value='';
+document.getElementById('cognome').value='';
+document.getElementById('telefono').value='';
+document.getElementById('codice_fiscale').value='';
+document.getElementById('tessera_fenalc').value='';
 document.getElementById('consenso_privacy').checked=false;
 document.getElementById('consenso_regolamento').checked=false;
-foto_fronte=''; foto_retro='';
-document.getElementById('anteprima_fronte').classList.add('hidden');
-document.getElementById('anteprima_retro').classList.add('hidden');
-}catch(err){document.getElementById('msg').textContent='Errore: '+err.message; alert('Errore: '+err.message);}
+document.getElementById('data_iscrizione').value=new Date().toISOString().split('T')[0];
+}catch(e){msg.textContent='Errore iscrizione: '+e.message;}
 }
 </script>
 </body>
